@@ -228,10 +228,12 @@ export async function updateMediaMetadata(
 	const cleanName = patch.fileName?.trim().slice(0, 140);
 
 	if (locals.supabase) {
+		const { createSupabaseAdminClient } = await import('#lib/server/supabase.js');
+		const db = createSupabaseAdminClient() ?? locals.supabase;
 		const updatePayload: { alt_text: string; file_name?: string } = { alt_text: cleanAlt };
 		if (cleanName) updatePayload.file_name = cleanName;
 
-		const { data, error } = await locals.supabase
+		const { data, error } = await db
 			.from('media')
 			.update(updatePayload)
 			.eq('id', id)
