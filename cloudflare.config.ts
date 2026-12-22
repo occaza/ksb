@@ -1,6 +1,6 @@
 export default {
 	worker: {
-		name: 'karsabuilder',
+		name: 'ksb',
 		compatibilityDate: '2026-12-16',
 		compatibilityFlags: ['nodejs_compat']
 	}
