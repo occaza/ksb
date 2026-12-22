@@ -94,11 +94,13 @@ export async function notifyOrderCreated(order: OrderRecord, settings: StoreSett
 
 	const hasDigital = order.items.some((it) => it.productType === 'digital');
 	const paymentNote =
-		order.paymentMethod === 'bank_transfer'
-			? `<p><strong>Instruksi Transfer:</strong><br/>${escapeHtml(settings.bankAccountInfo || 'Hubungi admin untuk info rekening.')}</p>`
-			: order.paymentMethod === 'whatsapp'
-				? `<p>Silakan lanjutkan konfirmasi pembayaran melalui WhatsApp toko kami.</p>`
-				: `<p>Pesanan akan dibayar tunai saat paket tiba (COD).</p>`;
+		order.paymentMethod === 'aulaa'
+			? `<p>Silakan selesaikan pembayaran online (QRIS, Virtual Account, atau E-Wallet) melalui tautan pembayaran Aulaa.</p>`
+			: order.paymentMethod === 'bank_transfer'
+				? `<p><strong>Instruksi Transfer:</strong><br/>${escapeHtml(settings.bankAccountInfo || 'Hubungi admin untuk info rekening.')}</p>`
+				: order.paymentMethod === 'whatsapp'
+					? `<p>Silakan lanjutkan konfirmasi pembayaran melalui WhatsApp toko kami.</p>`
+					: `<p>Pesanan akan dibayar tunai saat paket tiba (COD).</p>`;
 
 	const customerHtml = `
 		<div style="font-family: sans-serif; line-height: 1.6; color: #111;">

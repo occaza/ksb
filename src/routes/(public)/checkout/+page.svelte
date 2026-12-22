@@ -42,6 +42,12 @@
 		}
 	});
 
+	$effect(() => {
+		if (form?.success && form?.paymentLink && typeof window !== 'undefined') {
+			window.location.assign(form.paymentLink);
+		}
+	});
+
 	let selectedRate = $derived(
 		shippingRates.find((r) => `${r.courierCode}:${r.serviceCode}` === selectedRateKey) ?? null
 	);
@@ -156,7 +162,20 @@
 				</div>
 			</dl>
 
-			{#if form.order.paymentMethod === 'bank_transfer' && data.storeSettings.bankAccountInfo}
+			{#if form.paymentLink}
+				<div class="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
+					<p class="text-xs font-medium text-foreground">
+						Mengalihkan ke halaman pembayaran Aulaa (QRIS / Virtual Account / E-Wallet)...
+					</p>
+					<Button href={form.paymentLink} size="sm">
+						Lanjutkan Pembayaran Sekarang
+					</Button>
+				</div>
+			{:else if form.paymentError}
+				<div class="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-xs text-destructive">
+					{form.paymentError}
+				</div>
+			{:else if form.order.paymentMethod === 'bank_transfer' && data.storeSettings.bankAccountInfo}
 				<div class="rounded-lg border border-border bg-muted/30 p-4 text-sm space-y-1">
 					<p class="font-medium text-foreground">Instruksi Transfer Bank</p>
 					<p class="text-xs text-muted-foreground">
@@ -451,9 +470,26 @@
 					</h2>
 					<fieldset class="divide-y divide-border overflow-hidden rounded-lg border border-border">
 						<legend class="sr-only">Pilih metode pembayaran</legend>
+						{#if data.aulaaEnabled}
+							<label class="flex cursor-pointer items-start gap-3 bg-background px-3.5 py-3 transition-colors hover:bg-muted/40 has-checked:bg-muted/60">
+								<input type="radio" name="paymentMethod" value="aulaa" checked class="mt-0.5 accent-foreground" />
+								<span class="space-y-0.5 text-sm">
+									<span class="block font-medium text-foreground">Pembayaran Online Instan (Aulaa)</span>
+									<span class="block text-xs text-muted-foreground">
+										QRIS, Virtual Account (BCA, BRI, Mandiri, BNI), E-Wallet &amp; Gerai Retail.
+									</span>
+								</span>
+							</label>
+						{/if}
 						{#if data.storeSettings.enableBankTransfer}
 							<label class="flex cursor-pointer items-start gap-3 bg-background px-3.5 py-3 transition-colors hover:bg-muted/40 has-checked:bg-muted/60">
-								<input type="radio" name="paymentMethod" value="bank_transfer" checked class="mt-0.5 accent-foreground" />
+								<input
+									type="radio"
+									name="paymentMethod"
+									value="bank_transfer"
+									checked={!data.aulaaEnabled}
+									class="mt-0.5 accent-foreground"
+								/>
 								<span class="space-y-0.5 text-sm">
 									<span class="block font-medium text-foreground">Transfer Bank Manual</span>
 									{#if data.storeSettings.bankAccountInfo}

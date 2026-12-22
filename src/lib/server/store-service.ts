@@ -14,6 +14,7 @@ import {
 	type StoreSettings
 } from '#lib/schemas/store.js';
 import { fetchBiteshipRates, isBiteshipConfigured } from '#lib/server/biteship.js';
+import { isAulaaConfigured } from '#lib/server/aulaa.js';
 import { getBuilderDocument, saveBuilderDocument } from '#lib/server/builder-store.js';
 import { sanitizeBlogHtml } from '#lib/server/sanitize.js';
 import { createSupabaseAdminClient } from '#lib/server/supabase.js';
@@ -535,7 +536,8 @@ export async function createOrderFromCart(
 	if (
 		(checkout.paymentMethod === 'bank_transfer' && !settings.enableBankTransfer) ||
 		(checkout.paymentMethod === 'whatsapp' && !settings.enableWhatsappOrder) ||
-		(checkout.paymentMethod === 'cod' && !settings.enableCod)
+		(checkout.paymentMethod === 'cod' && !settings.enableCod) ||
+		(checkout.paymentMethod === 'aulaa' && !isAulaaConfigured())
 	) {
 		throw new Error('Metode pembayaran yang dipilih tidak tersedia.');
 	}
@@ -673,4 +675,59 @@ export async function updateOrderStatus(
 	list[idx] = { ...list[idx], status, trackingNumber, updatedAt: now };
 	await writeLocalJson(ORDERS_FILE, list);
 	return list[idx];
+}
+
+export async function markOrderPaidByNumber(
+	orderNumber: string,
+	expectedAmount: number,
+	supabase?: SupabaseClient | null
+): Promise<{ found: boolean; updated: boolean; order?: OrderRecord }> {
+	const cleanNum = orderNumber.trim().toUpperCase();
+	if (!cleanNum) return { found: false, updated: false };
+
+	const db = createSupabaseAdminClient() ?? supabase ?? null;
+	const now = new Date().toISOString();
+
+	if (db) {
+		const { data: existing, error: fetchErr } = await db
+			.from('store_orders')
+			.select('*')
+			.eq('order_number', cleanNum)
+			.maybeSingle<SupabaseOrderRow>();
+		if (fetchErr) throw new Error(`Gagal memeriksa pesanan: ${fetchErr.message}`);
+		if (!existing) return { found: false, updated: false };
+
+		const mapped = mapOrderRow(existing);
+		if (Number.isFinite(expectedAmount) && Math.round(mapped.total) !== Math.round(expectedAmount)) {
+			throw new Error('Nominal pembayaran tidak sesuai dengan total pesanan.');
+		}
+		if (isDigitalDeliveryUnlocked(mapped.status)) {
+			return { found: true, updated: false, order: mapped };
+		}
+
+		const { data: updatedRow, error: updateErr } = await db
+			.from('store_orders')
+			.update({ status: 'paid', updated_at: now })
+			.eq('id', mapped.id)
+			.select('*')
+			.single<SupabaseOrderRow>();
+		if (updateErr) throw new Error(`Gagal memperbarui status pembayaran: ${updateErr.message}`);
+		return { found: true, updated: true, order: mapOrderRow(updatedRow) };
+	}
+
+	const list = await readLocalJson<OrderRecord>(ORDERS_FILE);
+	const idx = list.findIndex((o) => o.orderNumber.toUpperCase() === cleanNum);
+	if (idx === -1) return { found: false, updated: false };
+
+	const existing = list[idx];
+	if (Number.isFinite(expectedAmount) && Math.round(existing.total) !== Math.round(expectedAmount)) {
+		throw new Error('Nominal pembayaran tidak sesuai dengan total pesanan.');
+	}
+	if (isDigitalDeliveryUnlocked(existing.status)) {
+		return { found: true, updated: false, order: existing };
+	}
+
+	list[idx] = { ...existing, status: 'paid', updatedAt: now };
+	await writeLocalJson(ORDERS_FILE, list);
+	return { found: true, updated: true, order: list[idx] };
 }

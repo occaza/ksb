@@ -649,4 +649,22 @@ describe('Phase 2 visual builder UX engine', () => {
 			assert.equal(def.settingsSchema.safeParse(node.settings).success, true);
 		}
 	});
+
+	it('accepts aulaa payment method in checkoutInputSchema', () => {
+		const valid = checkoutInputSchema.safeParse({
+			customerName: 'Budi Santoso',
+			customerEmail: 'budi@example.com',
+			customerPhone: '08123456789',
+			paymentMethod: 'aulaa'
+		});
+		assert.equal(valid.success, true);
+
+		const invalid = checkoutInputSchema.safeParse({
+			customerName: 'Budi Santoso',
+			customerEmail: 'budi@example.com',
+			customerPhone: '08123456789',
+			paymentMethod: 'unknown_gateway'
+		});
+		assert.equal(invalid.success, false);
+	});
 });

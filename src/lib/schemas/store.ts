@@ -24,7 +24,7 @@ export const ORDER_STATUSES = [
 export function isDigitalDeliveryUnlocked(status: (typeof ORDER_STATUSES)[number]): boolean {
 	return status === 'paid' || status === 'processing' || status === 'shipped' || status === 'completed';
 }
-export const PAYMENT_METHODS = ['bank_transfer', 'whatsapp', 'cod'] as const;
+export const PAYMENT_METHODS = ['bank_transfer', 'whatsapp', 'cod', 'aulaa'] as const;
 
 export const productInputSchema = z.object({
 	title: z.string().trim().min(2, 'Nama produk minimal 2 karakter.').max(160),

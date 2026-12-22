@@ -1,5 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { checkoutInputSchema, getEffectiveProductPrice } from '#lib/schemas/store.js';
+import { createAulaaPaymentLink, isAulaaConfigured } from '#lib/server/aulaa.js';
 import { getModuleStateMap } from '#lib/server/module-store.js';
 import { notifyOrderCreated } from '#lib/server/notify.js';
 import { createOrderFromCart, getStoreSettings, listProducts, sanitizeOrderForPublic } from '#lib/server/store-service.js';
@@ -20,6 +21,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 
 	return {
 		storeSettings,
+		aulaaEnabled: isAulaaConfigured(),
 		customerDefaults: locals.user
 			? {
 					name: typeof meta.full_name === 'string' ? meta.full_name : '',
@@ -41,7 +43,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 };
 
 export const actions: Actions = {
-	placeOrder: async ({ request, locals }) => {
+	placeOrder: async ({ request, locals, url }) => {
 		const modules = await getModuleStateMap(locals.supabase);
 		if (!modules.store) {
 			return fail(404, { error: 'Toko online belum diaktifkan.' });
@@ -91,6 +93,32 @@ export const actions: Actions = {
 				getStoreSettings(locals.supabase)
 			]);
 			void notifyOrderCreated(order, storeSettings);
+
+			if (order.paymentMethod === 'aulaa') {
+				try {
+					const redirectUrl = `${url.origin}/shop/order?order=${encodeURIComponent(order.orderNumber)}&email=${encodeURIComponent(order.customerEmail)}`;
+					const payment = await createAulaaPaymentLink({
+						orderNumber: order.orderNumber,
+						amount: order.total,
+						redirectUrl
+					});
+					return {
+						success: true,
+						order: sanitizeOrderForPublic(order),
+						paymentLink: payment.paymentLink
+					};
+				} catch (payErr) {
+					return {
+						success: true,
+						order: sanitizeOrderForPublic(order),
+						paymentError:
+							payErr instanceof Error
+								? payErr.message
+								: 'Gagal membuat tautan pembayaran Aulaa. Hubungi admin toko.'
+					};
+				}
+			}
+
 			return { success: true, order: sanitizeOrderForPublic(order) };
 		} catch (e) {
 			return fail(400, { error: e instanceof Error ? e.message : 'Gagal memproses pesanan.' });
