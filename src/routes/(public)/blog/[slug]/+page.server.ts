@@ -8,6 +8,7 @@ import {
 } from '#lib/server/comment-store.js';
 import { isModuleEnabled } from '#lib/server/module-store.js';
 import { sanitizeBlogHtml } from '#lib/server/sanitize.js';
+import { verifyTurnstileFormData } from '#lib/server/turnstile.js';
 import { extractHeadingsAndInjectIds } from '#lib/utils/blog-headings.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -70,6 +71,13 @@ export const actions: Actions = {
 		// Honeypot sederhana untuk bot spam
 		if (String(formData.get('website') ?? '').trim() !== '') {
 			return { commentSuccess: 'Terima kasih, komentar Anda telah diterima.' };
+		}
+
+		const turnstile = await verifyTurnstileFormData(formData, request);
+		if (!turnstile.ok) {
+			return fail(400, {
+				commentError: turnstile.error ?? 'Verifikasi keamanan gagal.'
+			});
 		}
 
 		const parsed = commentInputSchema.safeParse({

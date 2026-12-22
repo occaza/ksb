@@ -48,6 +48,12 @@ export const actions: Actions = {
 		}
 
 		const formData = await request.formData();
+		const { verifyTurnstileFormData } = await import('#lib/server/turnstile.js');
+		const turnstile = await verifyTurnstileFormData(formData, request);
+		if (!turnstile.ok) {
+			return fail(400, { error: turnstile.error ?? 'Verifikasi keamanan gagal.' });
+		}
+
 		const parsed = checkoutInputSchema.safeParse({
 			customerName: formData.get('customerName'),
 			customerEmail: formData.get('customerEmail'),

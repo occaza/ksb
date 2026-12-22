@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Turnstile from '#lib/components/shared/Turnstile.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import {
 		Card,
@@ -17,6 +18,7 @@
 
 	let mode = $state<'login' | 'register'>('login');
 	let submitting = $state(false);
+	let turnstileReset = $state(0);
 
 	$effect(() => {
 		if (form?.mode === 'register') mode = 'register';
@@ -91,6 +93,7 @@
 				return async ({ update }) => {
 					await update();
 					submitting = false;
+					turnstileReset += 1;
 				};
 			}}
 		>
@@ -119,6 +122,8 @@
 					placeholder={mode === 'login' ? 'Masukkan password' : 'Minimal 6 karakter'}
 				/>
 			</div>
+
+			<Turnstile siteKey={data.turnstileSiteKey} resetKey={`${mode}-${turnstileReset}`} />
 
 			{#if form?.error}
 				<p

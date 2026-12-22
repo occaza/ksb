@@ -384,6 +384,7 @@
 					postId={data.post.id}
 					postSlug={data.post.slug}
 					settings={data.commentSettings}
+					turnstileSiteKey={data.turnstileSiteKey}
 					comments={data.comments}
 					formState={form}
 				/>

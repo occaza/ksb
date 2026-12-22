@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { ArrowLeft, CheckCircle2, Lock, Package, ShoppingCart } from 'lucide-svelte';
 	import { onMount } from 'svelte';
+	import Turnstile from '#lib/components/shared/Turnstile.svelte';
 	import { formatStorePrice, isDigitalDeliveryUnlocked } from '#lib/schemas/store.js';
 	import { cartStore } from '#lib/stores/cart.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -560,6 +561,8 @@
 						<dd class="tabular-nums">{formatStorePrice(grandTotal, data.storeSettings)}</dd>
 					</div>
 				</dl>
+
+				<Turnstile siteKey={data.turnstileSiteKey} resetKey={form?.error ?? ''} />
 
 				<Button
 					type="submit"

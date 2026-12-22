@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { getUserAccess } from '#lib/server/auth.js';
+import { verifyTurnstileFormData } from '#lib/server/turnstile.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const authSchema = z.object({
@@ -30,6 +31,15 @@ export const actions: Actions = {
 		}
 
 		const formData = await request.formData();
+		const turnstile = await verifyTurnstileFormData(formData, request);
+		if (!turnstile.ok) {
+			return fail(400, {
+				error: turnstile.error ?? 'Verifikasi keamanan gagal.',
+				email: typeof formData.get('email') === 'string' ? String(formData.get('email')) : '',
+				mode: 'login' as const
+			});
+		}
+
 		const email = formData.get('email');
 		const password = formData.get('password');
 
@@ -70,6 +80,15 @@ export const actions: Actions = {
 		}
 
 		const formData = await request.formData();
+		const turnstile = await verifyTurnstileFormData(formData, request);
+		if (!turnstile.ok) {
+			return fail(400, {
+				error: turnstile.error ?? 'Verifikasi keamanan gagal.',
+				email: typeof formData.get('email') === 'string' ? String(formData.get('email')) : '',
+				mode: 'register' as const
+			});
+		}
+
 		const email = formData.get('email');
 		const password = formData.get('password');
 

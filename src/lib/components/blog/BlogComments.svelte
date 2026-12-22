@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { onMount } from 'svelte';
 	import type { BlogCommentRecord, CommentSettings } from '#lib/schemas/comment.js';
+	import Turnstile from '#lib/components/shared/Turnstile.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -11,17 +12,20 @@
 		postSlug,
 		settings,
 		comments = [],
-		formState = null
+		formState = null,
+		turnstileSiteKey = ''
 	}: {
 		postId: string;
 		postSlug: string;
 		settings: CommentSettings;
 		comments?: BlogCommentRecord[];
 		formState?: { commentSuccess?: string; commentError?: string } | null;
+		turnstileSiteKey?: string;
 	} = $props();
 
 	let embedHost = $state<HTMLDivElement | null>(null);
 	let submitting = $state(false);
+	let turnstileReset = $state(0);
 
 	onMount(() => {
 		if (!embedHost) return;
@@ -127,6 +131,7 @@
 					return async ({ update }) => {
 						await update();
 						submitting = false;
+						turnstileReset += 1;
 					};
 				}}
 				class="space-y-4 rounded-xl border border-border bg-card p-5"
@@ -162,6 +167,8 @@
 						class="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 					></textarea>
 				</div>
+
+				<Turnstile siteKey={turnstileSiteKey} resetKey={turnstileReset} />
 
 				<Button type="submit" size="sm" disabled={submitting}>
 					{submitting ? 'Mengirim...' : 'Kirim Komentar'}
