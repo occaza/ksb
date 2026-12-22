@@ -8,8 +8,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const configured = isSupabaseConfigured();
 	const supabase = createSupabaseServerClient(event.cookies);
 
+	const platformEnv = (event.platform as { env?: { MEDIA_BUCKET?: App.R2BucketLike } } | undefined)
+		?.env;
+
 	event.locals.isSupabaseConfigured = configured;
 	event.locals.supabase = supabase;
+	event.locals.mediaBucket = platformEnv?.MEDIA_BUCKET ?? null;
 	event.locals.user = null;
 	event.locals.roles = [];
 	event.locals.permissions = [];

@@ -5,10 +5,24 @@ import type { AppSettings } from '#lib/schemas/app-settings.js';
 // for information about these interfaces
 declare global {
 	namespace App {
+		interface R2BucketLike {
+			put(
+				key: string,
+				value: ArrayBuffer | ArrayBufferView | ReadableStream | Blob | string,
+				options?: {
+					httpMetadata?: {
+						contentType?: string;
+						cacheControl?: string;
+					};
+				}
+			): Promise<unknown>;
+			delete(keys: string | string[]): Promise<void>;
+		}
 		// interface Error {}
 		interface Locals {
 			supabase: SupabaseClient | null;
 			isSupabaseConfigured: boolean;
+			mediaBucket: R2BucketLike | null;
 			user: User | null;
 			roles: string[];
 			permissions: string[];

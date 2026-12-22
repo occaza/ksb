@@ -102,20 +102,37 @@ export async function uploadMedia(
 	const safeName = path.basename(file.name).replace(/[^a-zA-Z0-9._-]/g, '-');
 	const id = randomUUID();
 	const storagePath = `${id}-${safeName}`;
-	const buffer = Buffer.from(await file.arrayBuffer());
+	const rawBytes = new Uint8Array(await file.arrayBuffer());
+	const r2BaseUrl = (process.env.R2_PUBLIC_BASE_URL ?? '').trim().replace(/\/+$/, '');
 
 	if (locals.supabase) {
-		const { error: uploadError } = await locals.supabase.storage
-			.from('media')
-			.upload(storagePath, buffer, { contentType: file.type, upsert: false });
+		let publicUrl = '';
+		if (locals.mediaBucket && r2BaseUrl) {
+			await locals.mediaBucket.put(storagePath, rawBytes, {
+				httpMetadata: {
+					contentType: file.type,
+					cacheControl: 'public, max-age=31536000, immutable'
+				}
+			});
+			publicUrl = `${r2BaseUrl}/${storagePath}`;
+		} else {
+			const { error: uploadError } = await locals.supabase.storage
+				.from('media')
+				.upload(storagePath, rawBytes, {
+					contentType: file.type,
+					cacheControl: '31536000',
+					upsert: false
+				});
 
-		if (uploadError) {
-			throw new Error(`Gagal upload ke Supabase Storage: ${uploadError.message}`);
+			if (uploadError) {
+				throw new Error(`Gagal upload ke Supabase Storage: ${uploadError.message}`);
+			}
+
+			const {
+				data: { publicUrl: sbPublicUrl }
+			} = locals.supabase.storage.from('media').getPublicUrl(storagePath);
+			publicUrl = sbPublicUrl;
 		}
-
-		const {
-			data: { publicUrl }
-		} = locals.supabase.storage.from('media').getPublicUrl(storagePath);
 
 		const { data: inserted, error: dbError } = await locals.supabase
 			.from('media')
@@ -151,7 +168,7 @@ export async function uploadMedia(
 	}
 
 	await mkdir(UPLOADS_DIR, { recursive: true });
-	await writeFile(path.join(UPLOADS_DIR, storagePath), buffer);
+	await writeFile(path.join(UPLOADS_DIR, storagePath), rawBytes);
 
 	const record: MediaRecord = {
 		id,
@@ -174,12 +191,17 @@ export async function deleteMedia(id: string, locals: App.Locals): Promise<void>
 	if (locals.supabase) {
 		const { data: row } = await locals.supabase
 			.from('media')
-			.select('storage_path')
+			.select('storage_path, public_url')
 			.eq('id', id)
-			.maybeSingle<{ storage_path: string }>();
+			.maybeSingle<{ storage_path: string; public_url: string }>();
 
 		if (row?.storage_path) {
-			await locals.supabase.storage.from('media').remove([row.storage_path]);
+			const r2BaseUrl = (process.env.R2_PUBLIC_BASE_URL ?? '').trim().replace(/\/+$/, '');
+			if (locals.mediaBucket && r2BaseUrl && row.public_url.startsWith(r2BaseUrl)) {
+				await locals.mediaBucket.delete(row.storage_path).catch(() => {});
+			} else {
+				await locals.supabase.storage.from('media').remove([row.storage_path]);
+			}
 		}
 
 		const { error } = await locals.supabase.from('media').delete().eq('id', id);
