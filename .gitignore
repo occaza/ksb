@@ -23,5 +23,7 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Local runtime state
+# Local runtime state & editor/audit notes
 .karsabuilder
+.vscode
+anti-slop
