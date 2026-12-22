@@ -24,6 +24,7 @@
 	onclick={toggleTheme}
 	aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
 	title={isDark ? 'Mode terang' : 'Mode gelap'}
+	class="size-11 sm:size-8"
 >
 	{#if isDark}
 		<Sun class="size-4" aria-hidden="true" />

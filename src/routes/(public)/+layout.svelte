@@ -238,13 +238,19 @@
 				class="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6"
 			>
 				<p>{siteName}, Universal Web Foundation</p>
-				<div class="flex flex-wrap items-center gap-4">
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
 					{#each data.footerNav as item (item.id)}
-						<a href={item.href} class="underline-offset-4 hover:text-foreground hover:underline">
+						<a
+							href={item.href}
+							class="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0"
+						>
 							{item.label}
 						</a>
 					{/each}
-					<a href="/admin" class="underline-offset-4 hover:text-foreground hover:underline">
+					<a
+						href="/admin"
+						class="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0"
+					>
 						Admin
 					</a>
 				</div>

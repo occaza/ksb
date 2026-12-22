@@ -1355,7 +1355,7 @@
 								if (editable) e.preventDefault();
 							}}
 							class={cn(
-								'text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
+								'inline-flex min-h-10 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:min-h-0',
 								!editable && page.url.pathname === item.href && 'text-foreground'
 							)}
 							style:color={linkColor || undefined}
@@ -1381,12 +1381,12 @@
 								if (editable) e.stopPropagation();
 								mobileNavOpen = !mobileNavOpen;
 							}}
-							class="inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground hover:bg-muted"
+							class="inline-flex size-11 items-center justify-center rounded-md border border-border bg-background text-foreground hover:bg-muted"
 						>
 							{#if mobileNavOpen}
-								<X class="size-4" aria-hidden="true" />
+								<X class="size-5" aria-hidden="true" />
 							{:else}
-								<Menu class="size-4" aria-hidden="true" />
+								<Menu class="size-5" aria-hidden="true" />
 							{/if}
 						</button>
 					</div>
@@ -1466,6 +1466,7 @@
 				}}
 				{variant}
 				size="sm"
+				class="min-h-10 sm:min-h-0"
 			>
 				{#if showIcon}
 					<User class="size-3.5" aria-hidden="true" />
@@ -1579,6 +1580,7 @@
 				}}
 				{variant}
 				size="sm"
+				class="min-h-10 sm:min-h-0"
 			>
 				<ShoppingCart class="size-3.5" aria-hidden="true" />
 				{#if showLabel && label}
@@ -1983,7 +1985,7 @@
 			>
 				<div class={cn('aspect-square w-full overflow-hidden bg-muted', layout === 'minimal' ? 'rounded-xl' : '')}>
 					{#if imageUrl}
-						<img src={imageUrl} alt={name} class="h-full w-full object-cover" />
+						<img src={imageUrl} alt={name} loading="lazy" decoding="async" class="h-full w-full object-cover" />
 					{:else}
 						<div class="flex h-full w-full items-center justify-center text-muted-foreground">
 							<User class="size-14 opacity-40" aria-hidden="true" />
@@ -2201,7 +2203,7 @@
 						onclick={(e) => editable && e.preventDefault()}
 						class={cn(
 							'inline-flex items-center justify-center transition-colors',
-							size === 'sm' ? 'size-8' : size === 'lg' ? 'size-11' : 'size-9',
+							size === 'sm' ? 'size-10 sm:size-8' : size === 'lg' ? 'size-11' : 'size-11 sm:size-9',
 							styleVariant === 'circle'
 								? 'rounded-full border border-border bg-card text-foreground hover:border-primary hover:text-primary'
 								: styleVariant === 'rounded'
@@ -2470,7 +2472,7 @@
 				style={ratio === 'auto' ? '' : `aspect-ratio: ${ratio};`}
 			>
 				{#if thumb || full}
-					<img src={thumb || full} {alt} class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+					<img src={thumb || full} {alt} loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
 				{:else}
 					<div class="flex h-48 items-center justify-center text-xs text-muted-foreground">
 						Pilih gambar untuk Lightbox
