@@ -427,6 +427,16 @@ describe('Phase 2 visual builder UX engine', () => {
 		assert.equal(css.includes('@media (max-width: 1023px)'), true);
 		assert.equal(css.includes('@media (max-width: 639px)'), true);
 		assert.equal(css.includes('1.25rem'), true);
+
+		const gridNode = createNodeFromWidget('container');
+		gridNode.styles = { display: 'grid', gridColumns: 'repeat(3, minmax(0, 1fr))' };
+		gridNode.responsive = {
+			tablet: { gridColumns: 'repeat(2, minmax(0, 1fr))' },
+			mobile: { gridColumns: '1fr' }
+		};
+		const gridCss = buildTreeResponsiveCss([gridNode]);
+		assert.ok(gridCss.includes('grid-template-columns: repeat(2, minmax(0, 1fr)) !important'));
+		assert.ok(gridCss.includes('grid-template-columns: 1fr !important'));
 	});
 
 	it('provides expanded icon library and registers all content widgets including hero and slider', () => {

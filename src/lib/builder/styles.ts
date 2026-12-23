@@ -20,15 +20,19 @@ function safeCssUrl(val: string | undefined): string | null {
 	return null;
 }
 
-export function buildNodeInlineStyle(styles?: NodeStyleConfig): string {
+export function buildNodeInlineStyle(
+	styles?: NodeStyleConfig,
+	inheritedDisplay?: string
+): string {
 	if (!styles) return '';
 	const declarations: string[] = [];
+	const effectiveDisplay = styles.display ?? inheritedDisplay;
 
 	const map: Array<[string, string | undefined]> = [
 		['display', styles.display],
 		['flex-direction', styles.flexDirection],
 		['flex-wrap', styles.flexWrap],
-		['grid-template-columns', styles.display === 'grid' ? styles.gridColumns : undefined],
+		['grid-template-columns', effectiveDisplay === 'grid' ? styles.gridColumns : undefined],
 		['gap', styles.gap],
 		['align-items', styles.alignItems],
 		['justify-content', styles.justifyContent],
@@ -131,13 +135,16 @@ function collectResponsiveRules(
 				tabletOnlyRules.push(`[data-node-id="${safeId}"] { display: none !important; }`);
 			}
 			const tabletCss = node.responsive?.tablet
-				? buildNodeInlineStyle(node.responsive.tablet as NodeStyleConfig)
+				? buildNodeInlineStyle(node.responsive.tablet as NodeStyleConfig, node.styles?.display)
 				: '';
 			if (tabletCss) {
 				tabletRules.push(`[data-node-id="${safeId}"] { ${tabletCss.replace(/;/g, ' !important;')} !important; }`);
 			}
 			const mobileCss = node.responsive?.mobile
-				? buildNodeInlineStyle(node.responsive.mobile as NodeStyleConfig)
+				? buildNodeInlineStyle(
+						node.responsive.mobile as NodeStyleConfig,
+						node.responsive?.tablet?.display ?? node.styles?.display
+					)
 				: '';
 			if (mobileCss) {
 				mobileRules.push(`[data-node-id="${safeId}"] { ${mobileCss.replace(/;/g, ' !important;')} !important; }`);
