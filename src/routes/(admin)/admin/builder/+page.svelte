@@ -2646,6 +2646,15 @@
 								</div>
 								<div class="grid grid-cols-2 gap-2">
 									<div>
+										<Label class="text-xs">Ukuran Teks Brand</Label>
+										<Input
+											placeholder="16px / 1.25rem"
+											value={String(selectedNode.settings.fontSize ?? '')}
+											oninput={(e) => patchSelectedSetting('fontSize', e.currentTarget.value)}
+											class="mt-1 h-8 text-xs"
+										/>
+									</div>
+									<div>
 										<Label class="text-xs">Tinggi Logo</Label>
 										<Input
 											placeholder="28px"
@@ -2654,15 +2663,15 @@
 											class="mt-1 h-8 text-xs"
 										/>
 									</div>
-									<div>
-										<Label class="text-xs">Link Tujuan</Label>
-										<Input
-											placeholder="/"
-											value={String(selectedNode.settings.href ?? '/')}
-											oninput={(e) => patchSelectedSetting('href', e.currentTarget.value)}
-											class="mt-1 h-8 text-xs"
-										/>
-									</div>
+								</div>
+								<div>
+									<Label class="text-xs">Link Tujuan</Label>
+									<Input
+										placeholder="/"
+										value={String(selectedNode.settings.href ?? '/')}
+										oninput={(e) => patchSelectedSetting('href', e.currentTarget.value)}
+										class="mt-1 h-8 text-xs"
+									/>
 								</div>
 								<div>
 									<Label class="text-xs">Warna Teks (opsional)</Label>

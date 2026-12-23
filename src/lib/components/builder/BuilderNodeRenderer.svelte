@@ -1274,6 +1274,7 @@
 			{@const tagline = String(node.settings.tagline ?? '').trim()}
 			{@const href = String(node.settings.href ?? '/').trim() || '/'}
 			{@const logoHeight = String(node.settings.logoHeight ?? '28px').trim() || '28px'}
+			{@const brandFontSize = String(node.settings.fontSize ?? node.styles?.fontSize ?? '').trim()}
 			{@const textColor = String(node.settings.textColor ?? '').trim()}
 			<a
 				href={editable ? undefined : href}
@@ -1292,7 +1293,12 @@
 					/>
 				{/if}
 				<span class="flex flex-col leading-tight">
-					<span class="text-sm font-semibold tracking-tight">{brandText}</span>
+					<span
+						class="text-sm font-semibold tracking-tight"
+						style:font-size={brandFontSize || undefined}
+					>
+						{brandText}
+					</span>
 					{#if tagline}
 						<span class="text-[11px] opacity-75">{tagline}</span>
 					{/if}

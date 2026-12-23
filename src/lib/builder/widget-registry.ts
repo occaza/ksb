@@ -584,6 +584,7 @@ registerWidget({
 		tagline: '',
 		href: '/',
 		logoHeight: '28px',
+		fontSize: '',
 		textColor: ''
 	},
 	defaultStyles: {
@@ -595,6 +596,7 @@ registerWidget({
 		tagline: z.string().max(160).default(''),
 		href: z.string().max(300).default('/'),
 		logoHeight: z.string().max(24).default('28px'),
+		fontSize: z.string().max(24).default(''),
 		textColor: z.string().max(40).default('')
 	})
 });
