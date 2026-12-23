@@ -10,7 +10,10 @@ import {
 	listPages,
 	upsertPage
 } from '#lib/server/content-store.js';
-import { requireModuleEnabled } from '#lib/server/module-store.js';
+import { buildLegalPageTemplates } from '#lib/server/legal-templates.js';
+import { getModuleStateMap, requireModuleEnabled } from '#lib/server/module-store.js';
+import { getSeoSettings } from '#lib/server/seo-store.js';
+import { getAppSettings } from '#lib/server/settings-store.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const getText = (value: FormDataEntryValue | null, fallback = '') =>
@@ -167,5 +170,74 @@ export const actions: Actions = {
 
 		await deleteNavigationItem(id, locals.supabase);
 		return { success: 'Item navigasi dihapus.' };
+	},
+
+	generateLegalPages: async ({ locals, url }) => {
+		requirePermission(locals, 'content.manage');
+		await requireModuleEnabled('content', locals.supabase);
+
+		const [appSettings, seoSettings, moduleStates, existingPages, existingNav] = await Promise.all([
+			getAppSettings(locals.supabase),
+			getSeoSettings(locals.supabase),
+			getModuleStateMap(locals.supabase),
+			listPages(locals.supabase),
+			listNavigationItems(locals.supabase, false)
+		]);
+
+		const templates = buildLegalPageTemplates({
+			siteName: appSettings.siteName,
+			siteUrl: seoSettings.canonicalBaseUrl || url.origin,
+			contactEmail:
+				(typeof process !== 'undefined' ? process.env.OWNER_NOTIFICATION_EMAIL?.trim() : '') ||
+				locals.user?.email ||
+				'admin@example.com',
+			storeEnabled: Boolean(moduleStates.store),
+			analyticsEnabled: Boolean(moduleStates.analytics)
+		});
+
+		const existingSlugs = new Set(existingPages.map((p) => p.slug));
+		const existingFooterHrefs = new Set(
+			existingNav.filter((n) => n.location === 'footer').map((n) => n.href)
+		);
+
+		let createdCount = 0;
+		let navOrder = existingNav.filter((n) => n.location === 'footer').length;
+
+		for (const tpl of templates) {
+			if (!existingSlugs.has(tpl.slug)) {
+				await upsertPage(tpl, locals.supabase);
+				createdCount += 1;
+			}
+			const href = `/${tpl.slug}`;
+			if (!existingFooterHrefs.has(href)) {
+				navOrder += 1;
+				await createNavigationItem(
+					{
+						location: 'footer',
+						label: tpl.title,
+						href,
+						sortOrder: navOrder,
+						isVisible: true
+					},
+					locals.supabase
+				);
+			}
+		}
+
+		await recordAuditLog(
+			{
+				action: 'page.generate_legal',
+				targetType: 'page',
+				targetId: `${createdCount} created`
+			},
+			locals
+		);
+
+		return {
+			success:
+				createdCount > 0
+					? `${createdCount} halaman legal berhasil dibuat dan ditambahkan ke footer.`
+					: 'Semua halaman legal (Privasi, Syarat & Ketentuan, Disclaimer) sudah tersedia.'
+		};
 	}
 };

@@ -8,7 +8,8 @@
 		Pencil,
 		Plus,
 		Search,
-		Trash2
+		Trash2,
+		ShieldCheck
 	} from 'lucide-svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -347,10 +348,18 @@
 				</p>
 			</div>
 			{#if activeTab === 'pages'}
-				<Button type="button" onclick={openNewPage}>
-					<Plus class="size-4" aria-hidden="true" />
-					<span>Buat Halaman</span>
-				</Button>
+				<div class="flex flex-wrap items-center gap-2">
+					<form method="POST" action="?/generateLegalPages" use:enhance>
+						<Button type="submit" variant="outline">
+							<ShieldCheck class="size-4" aria-hidden="true" />
+							<span>Buat Halaman Legal</span>
+						</Button>
+					</form>
+					<Button type="button" onclick={openNewPage}>
+						<Plus class="size-4" aria-hidden="true" />
+						<span>Buat Halaman</span>
+					</Button>
+				</div>
 			{/if}
 		</header>
 
