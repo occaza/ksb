@@ -1311,6 +1311,8 @@
 			{@const gap = String(node.settings.gap ?? '1.25rem')}
 			{@const showThemeToggle = Boolean(node.settings.showThemeToggle ?? false)}
 			{@const showMobileDrawer = Boolean(node.settings.showMobileDrawer ?? true)}
+			{@const showDrawerAccount = Boolean(node.settings.showDrawerAccount ?? (source === 'header'))}
+			{@const showDrawerThemeToggle = Boolean(node.settings.showDrawerThemeToggle ?? (source === 'header'))}
 			{@const drawerPosition = String(node.settings.drawerPosition ?? 'right')}
 			{@const linkColor = String(node.settings.linkColor ?? '').trim()}
 			{@const isMobilePreview = editable && previewDevice === 'mobile'}
@@ -1437,6 +1439,44 @@
 										</a>
 									{/each}
 								</div>
+								{#if showDrawerAccount || showDrawerThemeToggle}
+									{@const drawerUserEmail = page.data.auth?.userEmail ?? null}
+									{@const drawerHasAdmin =
+										Array.isArray(page.data.auth?.permissions) &&
+										page.data.auth.permissions.length > 0}
+									{@const drawerAccountHref = !drawerUserEmail
+										? '/login'
+										: drawerHasAdmin
+											? '/admin'
+											: '/account'}
+									{@const drawerAccountLabel = !drawerUserEmail
+										? 'Masuk'
+										: drawerHasAdmin
+											? 'Dashboard'
+											: 'Akun Saya'}
+									<div class="mt-auto flex flex-col gap-2.5 border-t border-border pt-4">
+										{#if showDrawerAccount}
+											<Button
+												href={editable ? undefined : drawerAccountHref}
+												onclick={(e) => {
+													if (editable) e.preventDefault();
+													mobileNavOpen = false;
+												}}
+												variant="outline"
+												class="w-full justify-start gap-2"
+											>
+												<User class="size-4" aria-hidden="true" />
+												{drawerAccountLabel}
+											</Button>
+										{/if}
+										{#if showDrawerThemeToggle}
+											<div class="flex items-center justify-between rounded-md border border-border px-3 py-2">
+												<span class="text-sm font-medium text-foreground">Tema Tampilan</span>
+												<ThemeToggle />
+											</div>
+										{/if}
+									</div>
+								{/if}
 							</div>
 						</div>
 					{/if}

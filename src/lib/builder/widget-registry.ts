@@ -614,6 +614,8 @@ registerWidget({
 		gap: '1.25rem',
 		showThemeToggle: false,
 		showMobileDrawer: true,
+		showDrawerAccount: true,
+		showDrawerThemeToggle: true,
 		drawerPosition: 'right',
 		linkColor: '',
 		items: [
@@ -632,6 +634,8 @@ registerWidget({
 		gap: z.string().max(24).default('1.25rem'),
 		showThemeToggle: z.boolean().default(false),
 		showMobileDrawer: z.boolean().default(true),
+		showDrawerAccount: z.boolean().default(true),
+		showDrawerThemeToggle: z.boolean().default(true),
 		drawerPosition: z.enum(['left', 'right']).default('right'),
 		linkColor: z.string().max(40).default(''),
 		items: z
@@ -1345,7 +1349,9 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		const rightGroup = makeBareRow({ justifyContent: 'flex-end', width: '100%' });
 		rightGroup.label = 'Aksi Kanan';
 		const switcher = createNodeFromWidget('theme_toggle');
+		switcher.responsive = { hideOnMobile: true };
 		const account = createNodeFromWidget('account_menu');
+		account.responsive = { hideOnMobile: true };
 		const cta = createNodeFromWidget('button');
 		cta.settings = {
 			...cta.settings,
@@ -1463,7 +1469,9 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		const rightGroup = makeBareRow({ gap: '0.5rem' });
 		rightGroup.label = 'Utilitas Kanan';
 		const switcher = createNodeFromWidget('theme_toggle');
+		switcher.responsive = { hideOnMobile: true };
 		const account = createNodeFromWidget('account_menu');
+		account.responsive = { hideOnMobile: true };
 		const cta = createNodeFromWidget('button');
 		cta.settings = {
 			...cta.settings,
@@ -1535,6 +1543,7 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 	};
 
 	const switcher = createNodeFromWidget('theme_toggle');
+	switcher.responsive = { hideOnMobile: true };
 	const cart = createNodeFromWidget('cart_button');
 	cart.settings = {
 		...cart.settings,
@@ -1542,6 +1551,7 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		variant: 'outline'
 	};
 	const account = createNodeFromWidget('account_menu');
+	account.responsive = { hideOnMobile: true };
 
 	const rightGroup = makeBareRow({ gap: '0.5rem' });
 	rightGroup.label = 'Utilitas Header';
