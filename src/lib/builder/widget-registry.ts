@@ -1321,8 +1321,10 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		};
 		bar.responsive = {
 			mobile: {
-				gridColumns: '1fr auto',
-				gap: '0.75rem'
+				gridColumns: '1fr auto auto',
+				gap: '0.5rem',
+				paddingLeft: '1rem',
+				paddingRight: '1rem'
 			}
 		};
 
@@ -1513,8 +1515,10 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 	};
 	bar.responsive = {
 		mobile: {
-			gridColumns: '1fr auto',
-			gap: '0.75rem'
+			gridColumns: '1fr auto auto',
+			gap: '0.5rem',
+			paddingLeft: '1rem',
+			paddingRight: '1rem'
 		}
 	};
 

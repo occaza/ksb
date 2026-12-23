@@ -140,9 +140,20 @@ function collectResponsiveRules(
 			if (tabletCss) {
 				tabletRules.push(`[data-node-id="${safeId}"] { ${tabletCss.replace(/;/g, ' !important;')} !important; }`);
 			}
-			const mobileCss = node.responsive?.mobile
+			const effectiveMobileStyle = node.responsive?.mobile
+				? ({ ...node.responsive.mobile } as NodeStyleConfig)
+				: undefined;
+			if (
+				effectiveMobileStyle &&
+				node.type === 'container' &&
+				node.children.length >= 3 &&
+				effectiveMobileStyle.gridColumns === '1fr auto'
+			) {
+				effectiveMobileStyle.gridColumns = '1fr auto auto';
+			}
+			const mobileCss = effectiveMobileStyle
 				? buildNodeInlineStyle(
-						node.responsive.mobile as NodeStyleConfig,
+						effectiveMobileStyle,
 						node.responsive?.tablet?.display ?? node.styles?.display
 					)
 				: '';
