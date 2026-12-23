@@ -18,6 +18,7 @@
 	let searchQuery = $state('');
 	let statusFilter = $state<'all' | 'published' | 'draft'>('all');
 	let typeFilter = $state<'all' | ProductType>('all');
+	let sortBy = $state<'newest' | 'best_selling' | 'price_desc' | 'stock_asc'>('newest');
 	let confirmingId = $state<string | null>(null);
 	let deletingId = $state<string | null>(null);
 
@@ -27,6 +28,29 @@
 		affiliate: 'Afiliasi',
 		service: 'Jasa'
 	};
+
+	const EMPTY_SALES = { soldCount: 0, revenue: 0, pendingCount: 0 };
+
+	function getSales(productId: string) {
+		return data.salesByProduct[productId] ?? EMPTY_SALES;
+	}
+
+	let summary = $derived.by(() => {
+		let totalSold = 0;
+		let totalRevenue = 0;
+		let lowStockCount = 0;
+		let publishedCount = 0;
+
+		for (const p of data.products) {
+			if (p.status === 'published') publishedCount += 1;
+			if (p.productType === 'physical' && p.stock <= 5) lowStockCount += 1;
+			const s = getSales(p.id);
+			totalSold += s.soldCount;
+			totalRevenue += s.revenue;
+		}
+
+		return { totalSold, totalRevenue, lowStockCount, publishedCount };
+	});
 
 	let statusCounts = $derived.by(() => {
 		let published = 0;
@@ -40,7 +64,7 @@
 
 	let filteredProducts = $derived.by(() => {
 		const q = searchQuery.trim().toLowerCase();
-		return data.products.filter((p) => {
+		const list = data.products.filter((p) => {
 			if (statusFilter !== 'all' && p.status !== statusFilter) return false;
 			if (typeFilter !== 'all' && p.productType !== typeFilter) return false;
 			if (!q) return true;
@@ -50,6 +74,23 @@
 				p.category.toLowerCase().includes(q)
 			);
 		});
+
+		if (sortBy === 'best_selling') {
+			return [...list].sort((a, b) => getSales(b.id).soldCount - getSales(a.id).soldCount);
+		}
+		if (sortBy === 'price_desc') {
+			return [...list].sort(
+				(a, b) => getEffectiveProductPrice(b) - getEffectiveProductPrice(a)
+			);
+		}
+		if (sortBy === 'stock_asc') {
+			return [...list].sort((a, b) => {
+				const sa = a.productType === 'physical' ? a.stock : Number.MAX_SAFE_INTEGER;
+				const sb = b.productType === 'physical' ? b.stock : Number.MAX_SAFE_INTEGER;
+				return sa - sb;
+			});
+		}
+		return list;
 	});
 
 	const statusTabs: Array<{ key: 'all' | 'published' | 'draft'; label: string }> = [
@@ -62,6 +103,7 @@
 		searchQuery = '';
 		statusFilter = 'all';
 		typeFilter = 'all';
+		sortBy = 'newest';
 	}
 </script>
 
@@ -106,6 +148,36 @@
 		</p>
 	{/if}
 
+	{#if data.products.length > 0}
+		<dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+			<div class="rounded-xl border border-border bg-card px-4 py-3">
+				<dt class="text-xs text-muted-foreground">Produk Aktif</dt>
+				<dd class="mt-1 text-lg font-semibold text-foreground tabular-nums">
+					{summary.publishedCount}
+					<span class="text-xs font-normal text-muted-foreground">/ {data.products.length}</span>
+				</dd>
+			</div>
+			<div class="rounded-xl border border-border bg-card px-4 py-3">
+				<dt class="text-xs text-muted-foreground">Total Terjual</dt>
+				<dd class="mt-1 text-lg font-semibold text-foreground tabular-nums">
+					{summary.totalSold} <span class="text-xs font-normal text-muted-foreground">unit</span>
+				</dd>
+			</div>
+			<div class="rounded-xl border border-border bg-card px-4 py-3">
+				<dt class="text-xs text-muted-foreground">Omzet Produk</dt>
+				<dd class="mt-1 truncate text-lg font-semibold text-foreground tabular-nums">
+					{formatStorePrice(summary.totalRevenue, data.storeSettings)}
+				</dd>
+			</div>
+			<div class="rounded-xl border border-border bg-card px-4 py-3">
+				<dt class="text-xs text-muted-foreground">Stok Menipis / Habis</dt>
+				<dd class={cn('mt-1 text-lg font-semibold tabular-nums', summary.lowStockCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-foreground')}>
+					{summary.lowStockCount} <span class="text-xs font-normal text-muted-foreground">produk</span>
+				</dd>
+			</div>
+		</dl>
+	{/if}
+
 	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div class="flex flex-wrap items-center gap-2">
 			<div
@@ -145,6 +217,17 @@
 				<option value="digital">Digital</option>
 				<option value="affiliate">Afiliasi</option>
 				<option value="service">Jasa</option>
+			</select>
+
+			<select
+				aria-label="Urutkan produk"
+				bind:value={sortBy}
+				class="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			>
+				<option value="newest">Terbaru</option>
+				<option value="best_selling">Terlaris</option>
+				<option value="price_desc">Harga Tertinggi</option>
+				<option value="stock_asc">Stok Terendah</option>
 			</select>
 		</div>
 
@@ -190,6 +273,8 @@
 			{#each filteredProducts as product (product.id)}
 				{@const effectivePrice = getEffectiveProductPrice(product)}
 				{@const outOfStock = product.productType === 'physical' && product.stock <= 0}
+				{@const lowStock = product.productType === 'physical' && product.stock > 0 && product.stock <= 5}
+				{@const sales = getSales(product.id)}
 				<article class="rounded-xl border border-border bg-card p-3.5 space-y-3">
 					<div class="flex items-start gap-3">
 						{#if product.imageUrl}
@@ -218,8 +303,11 @@
 							</div>
 							<p class="mt-0.5 truncate text-xs text-muted-foreground">
 								{TYPE_LABELS[product.productType]} · {product.category}
+								· <span class="tabular-nums">{sales.soldCount} terjual</span>
 								{#if product.productType === 'physical'}
-									· <span class={outOfStock ? 'font-medium text-destructive' : ''}>Stok: {product.stock}</span>
+									· <span class={outOfStock ? 'font-medium text-destructive' : lowStock ? 'font-medium text-amber-600 dark:text-amber-400' : ''}>
+										Stok: {product.stock}
+									</span>
 								{/if}
 							</p>
 						</div>
@@ -306,6 +394,7 @@
 						<th class="px-4 py-3">Produk</th>
 						<th class="px-4 py-3">Jenis</th>
 						<th class="px-4 py-3">Harga</th>
+						<th class="px-4 py-3">Terjual</th>
 						<th class="px-4 py-3">Stok</th>
 						<th class="px-4 py-3">Status</th>
 						<th class="px-4 py-3 text-right">Aksi</th>
@@ -315,6 +404,8 @@
 					{#each filteredProducts as product (product.id)}
 						{@const effectivePrice = getEffectiveProductPrice(product)}
 						{@const outOfStock = product.productType === 'physical' && product.stock <= 0}
+						{@const lowStock = product.productType === 'physical' && product.stock > 0 && product.stock <= 5}
+						{@const sales = getSales(product.id)}
 						<tr class="transition-colors hover:bg-muted/20">
 							<td class="px-4 py-3">
 								<div class="flex items-center gap-3">
@@ -362,9 +453,27 @@
 								{/if}
 							</td>
 							<td class="px-4 py-3 text-xs tabular-nums">
+								<p class="font-medium text-foreground">{sales.soldCount} unit</p>
+								{#if sales.revenue > 0}
+									<p class="text-[11px] text-muted-foreground">
+										{formatStorePrice(sales.revenue, data.storeSettings)}
+									</p>
+								{:else if sales.pendingCount > 0}
+									<p class="text-[11px] text-amber-600 dark:text-amber-400">
+										{sales.pendingCount} menunggu bayar
+									</p>
+								{/if}
+							</td>
+							<td class="px-4 py-3 text-xs tabular-nums">
 								{#if product.productType === 'physical'}
-									<span class={outOfStock ? 'font-medium text-destructive' : 'text-foreground'}>
-										{outOfStock ? 'Habis' : product.stock}
+									<span
+										class={outOfStock
+											? 'font-medium text-destructive'
+											: lowStock
+												? 'font-medium text-amber-600 dark:text-amber-400'
+												: 'text-foreground'}
+									>
+										{outOfStock ? 'Habis' : lowStock ? `Menipis (${product.stock})` : product.stock}
 									</span>
 								{:else}
 									<span class="text-muted-foreground">—</span>

@@ -5,7 +5,23 @@ import { env as cfEnv } from 'cloudflare:workers';
 import { getUserAccess } from '#lib/server/auth.js';
 import { createSupabaseServerClient, isSupabaseConfigured } from '#lib/server/supabase.js';
 
+let cfEnvSynced = false;
+
+function syncCloudflareEnvToProcess(): void {
+	if (cfEnvSynced || typeof process === 'undefined' || !process.env) return;
+	cfEnvSynced = true;
+	const raw = cfEnv as unknown as Record<string, unknown> | undefined;
+	if (!raw || typeof raw !== 'object') return;
+	for (const [key, val] of Object.entries(raw)) {
+		if (typeof val === 'string' && val.trim() && !process.env[key]) {
+			process.env[key] = val;
+		}
+	}
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
+	syncCloudflareEnvToProcess();
+
 	const configured = isSupabaseConfigured();
 	const supabase = createSupabaseServerClient(event.cookies);
 
@@ -13,11 +29,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		?.env;
 	const cfWorkerEnv = cfEnv as unknown as {
 		MEDIA_BUCKET?: App.R2BucketLike;
-		R2_PUBLIC_BASE_URL?: string;
 	};
-	if (cfWorkerEnv?.R2_PUBLIC_BASE_URL && typeof process !== 'undefined' && process.env && !process.env.R2_PUBLIC_BASE_URL) {
-		process.env.R2_PUBLIC_BASE_URL = cfWorkerEnv.R2_PUBLIC_BASE_URL;
-	}
 
 	event.locals.isSupabaseConfigured = configured;
 	event.locals.supabase = supabase;

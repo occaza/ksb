@@ -1,8 +1,14 @@
 import { error, fail } from '@sveltejs/kit';
+import { isDigitalDeliveryUnlocked } from '#lib/schemas/store.js';
 import { recordAuditLog } from '#lib/server/audit-store.js';
 import { requirePermission } from '#lib/server/auth.js';
 import { getModuleStateMap } from '#lib/server/module-store.js';
-import { deleteProduct, getStoreSettings, listProducts } from '#lib/server/store-service.js';
+import {
+	deleteProduct,
+	getStoreSettings,
+	listOrders,
+	listProducts
+} from '#lib/server/store-service.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -12,12 +18,37 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw error(404, 'Modul Webstore sedang dinonaktifkan.');
 	}
 
-	const [products, storeSettings] = await Promise.all([
+	const [products, storeSettings, orders] = await Promise.all([
 		listProducts(locals.supabase, { limit: 200 }),
-		getStoreSettings(locals.supabase)
+		getStoreSettings(locals.supabase),
+		listOrders(locals.supabase, 500)
 	]);
 
-	return { products, storeSettings };
+	const salesByProduct: Record<
+		string,
+		{ soldCount: number; revenue: number; pendingCount: number }
+	> = {};
+
+	for (const order of orders) {
+		if (order.status === 'cancelled') continue;
+		const confirmed = isDigitalDeliveryUnlocked(order.status);
+		for (const item of order.items) {
+			const stats = (salesByProduct[item.productId] ??= {
+				soldCount: 0,
+				revenue: 0,
+				pendingCount: 0
+			});
+			const qty = Math.max(0, Number(item.quantity) || 0);
+			if (confirmed) {
+				stats.soldCount += qty;
+				stats.revenue += (Number(item.price) || 0) * qty;
+			} else {
+				stats.pendingCount += qty;
+			}
+		}
+	}
+
+	return { products, storeSettings, salesByProduct };
 };
 
 export const actions: Actions = {

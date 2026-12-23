@@ -4,6 +4,8 @@ import { recordAuditLog } from '#lib/server/audit-store.js';
 import { requirePermission } from '#lib/server/auth.js';
 import { fetchBiteshipCouriers, isBiteshipConfigured } from '#lib/server/biteship.js';
 import { getModuleStateMap } from '#lib/server/module-store.js';
+import { getAulaaWebhookSecret, isAulaaConfigured } from '#lib/server/aulaa.js';
+import { readServerEnv } from '#lib/server/env.js';
 import { getStoreSettings, saveStoreSettings } from '#lib/server/store-service.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -27,7 +29,16 @@ export const load: PageServerLoad = async ({ locals }) => {
 		}
 	}
 
-	return { storeSettings, biteshipConfigured, availableCouriers, courierFetchError };
+	return {
+		storeSettings,
+		biteshipConfigured,
+		aulaaConfigured: isAulaaConfigured(),
+		aulaaWebhookConfigured: Boolean(getAulaaWebhookSecret()),
+		resendConfigured: Boolean(readServerEnv('RESEND_API_KEY')),
+		telegramConfigured: Boolean(readServerEnv('TELEGRAM_BOT_TOKEN') && readServerEnv('TELEGRAM_CHAT_ID')),
+		availableCouriers,
+		courierFetchError
+	};
 };
 
 export const actions: Actions = {
@@ -48,13 +59,16 @@ export const actions: Actions = {
 				? [...new Set(selectedCouriers)].join(',')
 				: String(formData.get('biteshipCouriers') ?? 'jne,jnt,sicepat,anteraja');
 
+		const currencyCode = formData.get('currencyCode') === 'USD' ? 'USD' : 'IDR';
+		const currencySymbol = currencyCode === 'USD' ? '$' : 'Rp';
+
 		const parsed = storeSettingsSchema.safeParse({
 			storeName: formData.get('storeName'),
 			storeAddress: formData.get('storeAddress') ?? '',
 			storeCity: formData.get('storeCity') ?? '',
 			storePostalCode: formData.get('storePostalCode') ?? '',
-			currencyCode: formData.get('currencyCode'),
-			currencySymbol: formData.get('currencySymbol'),
+			currencyCode,
+			currencySymbol,
 			flatShippingCost: formData.get('flatShippingCost'),
 			freeShippingMin: rawFreeMin === '' ? null : Number(rawFreeMin),
 			shippingMode: formData.get('shippingMode') ?? 'flat',
