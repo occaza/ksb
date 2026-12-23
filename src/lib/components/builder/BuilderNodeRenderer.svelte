@@ -1325,11 +1325,14 @@
 						: source === 'header'
 							? [
 									{ label: 'Beranda', href: '/' },
+									{ label: 'Katalog', href: '/shop' },
+									{ label: 'Cek Pesanan', href: '/shop/order' },
 									{ label: 'Blog', href: '/blog' }
 								]
 							: [
-									{ label: 'Beranda', href: '/' },
-									{ label: 'Admin', href: '/admin' }
+									{ label: 'Kebijakan Privasi', href: '/privacy-policy' },
+									{ label: 'Syarat & Ketentuan', href: '/terms' },
+									{ label: 'Disclaimer', href: '/disclaimer' }
 								]}
 			{@const justifyClass =
 				align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start'}

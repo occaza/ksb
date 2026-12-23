@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { BuilderDocument, BuilderNode } from '#lib/builder/types.js';
+import { getDefaultBuilderTree } from '#lib/builder/widget-registry.js';
 import { builderDocumentSchema, builderTreeSchema } from '#lib/schemas/builder.js';
 import { sanitizeBlogHtml } from '#lib/server/sanitize.js';
 
@@ -43,12 +44,13 @@ function createEmptyDocument(id: string): BuilderDocument {
 				: id === 'global:footer'
 					? 'Global Footer'
 					: id;
+	const defaultTree = getDefaultBuilderTree(id) ?? [];
 	return {
 		id,
 		docType: isGlobalTemplate ? 'template' : 'page',
 		title,
 		status: 'published',
-		tree: [],
+		tree: defaultTree,
 		updatedAt: new Date().toISOString()
 	};
 }
@@ -219,4 +221,50 @@ export async function listBuilderTemplates(
 	return Object.values(docs)
 		.filter((doc) => doc.docType === 'template')
 		.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export async function restoreDefaultBuilderDocument(
+	docId: string,
+	supabase?: SupabaseClient | null
+): Promise<BuilderDocument | null> {
+	const defaultTree = getDefaultBuilderTree(docId);
+	if (!defaultTree) return null;
+
+	const current = await getBuilderDocument(docId, supabase);
+	if (current.tree.length > 0) {
+		const stamp = new Date().toLocaleString('id-ID', {
+			day: '2-digit',
+			month: 'short',
+			hour: '2-digit',
+			minute: '2-digit'
+		});
+		const label =
+			docId === 'global:header' ? 'Header' : docId === 'global:footer' ? 'Footer' : 'Homepage';
+		await saveBuilderDocument(
+			{
+				id: `template:backup-${docId.replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}`,
+				docType: 'template',
+				title: `Backup ${label} (${stamp})`,
+				status: 'published',
+				tree: current.tree
+			},
+			supabase
+		).catch(() => {});
+	}
+
+	return saveBuilderDocument(
+		{
+			id: docId,
+			docType: docId.startsWith('global:') ? 'template' : 'page',
+			title:
+				docId === 'homepage'
+					? 'Homepage'
+					: docId === 'global:header'
+						? 'Global Header'
+						: 'Global Footer',
+			status: 'published',
+			tree: defaultTree
+		},
+		supabase
+	);
 }

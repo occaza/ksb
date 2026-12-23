@@ -1484,6 +1484,9 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		backgroundColor: 'var(--background)',
 		position: 'sticky',
 		zIndex: '30',
+		borderWidth: '0 0 1px 0',
+		borderStyle: 'solid',
+		borderColor: 'var(--border)',
 		paddingTop: '0',
 		paddingBottom: '0',
 		paddingLeft: '0',
@@ -1493,12 +1496,10 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 	const bar = createNodeFromWidget('container');
 	bar.label = 'Konten Header';
 	bar.styles = {
-		display: 'flex',
-		flexDirection: 'row',
-		flexWrap: 'wrap',
+		display: 'grid',
+		gridColumns: 'auto 1fr auto',
 		alignItems: 'center',
-		justifyContent: 'space-between',
-		gap: '1rem',
+		gap: '1.5rem',
 		width: '100%',
 		maxWidth: '72rem',
 		marginLeft: 'auto',
@@ -1508,32 +1509,39 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		paddingLeft: '1.5rem',
 		paddingRight: '1.5rem'
 	};
+	bar.responsive = {
+		mobile: {
+			gridColumns: '1fr auto',
+			gap: '0.75rem'
+		}
+	};
 
 	const brand = createNodeFromWidget('site_brand');
 	const nav = createNodeFromWidget('nav_menu');
+	nav.label = 'Menu Utama';
 	nav.settings = {
 		...nav.settings,
 		source: 'header',
 		layout: 'horizontal',
+		align: 'center',
 		showThemeToggle: false,
 		showMobileDrawer: true
 	};
 
 	const switcher = createNodeFromWidget('theme_toggle');
-	const account = createNodeFromWidget('account_menu');
-	const cta = createNodeFromWidget('button');
-	cta.settings = {
-		...cta.settings,
-		label: 'Hubungi Kami',
-		href: '/kontak',
-		variant: 'default'
+	const cart = createNodeFromWidget('cart_button');
+	cart.settings = {
+		...cart.settings,
+		showLabel: false,
+		variant: 'outline'
 	};
+	const account = createNodeFromWidget('account_menu');
 
-	const rightGroup = makeBareRow({ gap: '0.75rem' });
-	rightGroup.label = 'Navigasi & Utilitas';
-	rightGroup.children = [nav, switcher, account, cta];
+	const rightGroup = makeBareRow({ gap: '0.5rem' });
+	rightGroup.label = 'Utilitas Header';
+	rightGroup.children = [switcher, cart, account];
 
-	bar.children = [brand, rightGroup];
+	bar.children = [brand, nav, rightGroup];
 	outer.children = [bar];
 	return [outer];
 }
@@ -1733,12 +1741,12 @@ export function createFooterPresetTree(presetId: FooterPresetId): BuilderNode[] 
 		return [outer];
 	}
 
-	// Default: 'classic_3col'
+	// Default: 'classic_3col' (Footer Profesional 4 Kolom)
 	const grid = createNodeFromWidget('container');
 	grid.label = 'Kolom Footer';
 	grid.styles = {
 		display: 'grid',
-		gridColumns: 'repeat(3, minmax(0, 1fr))',
+		gridColumns: 'minmax(0, 1.4fr) repeat(3, minmax(0, 1fr))',
 		gap: '2rem',
 		width: '100%',
 		paddingTop: '0',
@@ -1747,6 +1755,9 @@ export function createFooterPresetTree(presetId: FooterPresetId): BuilderNode[] 
 		paddingRight: '0'
 	};
 	grid.responsive = {
+		tablet: {
+			gridColumns: 'repeat(2, minmax(0, 1fr))'
+		},
 		mobile: {
 			gridColumns: '1fr'
 		}
@@ -1755,28 +1766,59 @@ export function createFooterPresetTree(presetId: FooterPresetId): BuilderNode[] 
 	const col1 = makeBareColumn('Identitas');
 	const brand = createNodeFromWidget('site_brand');
 	const desc = createNodeFromWidget('text_editor');
-	desc.settings = { html: '<p>Dibangun dengan KarsaBuilder. Sesuaikan deskripsi singkat dan tautan footer di sini.</p>' };
+	desc.settings = {
+		html: '<p>Platform &amp; toko resmi dengan proses pemesanan transparan, pengiriman terlacak, serta pembayaran digital instan yang aman.</p>'
+	};
 	col1.children = [brand, desc];
 
-	const col2 = makeBareColumn('Tautan Footer');
+	const col2 = makeBareColumn('Layanan & Toko');
 	const h2 = createNodeFromWidget('heading');
-	h2.settings = { text: 'Navigasi', tag: 'h4', align: 'left' };
-	const footerMenu = createNodeFromWidget('nav_menu');
-	footerMenu.settings = { ...footerMenu.settings, source: 'footer', layout: 'vertical', showMobileDrawer: false };
-	col2.children = [h2, footerMenu];
+	h2.settings = { text: 'Toko & Layanan', tag: 'h4', align: 'left' };
+	const storeMenu = createNodeFromWidget('nav_menu');
+	storeMenu.settings = {
+		...storeMenu.settings,
+		source: 'custom',
+		layout: 'vertical',
+		gap: '0.5rem',
+		showMobileDrawer: false,
+		items: [
+			{ label: 'Katalog Produk', href: '/shop' },
+			{ label: 'Keranjang Belanja', href: '/cart' },
+			{ label: 'Cek Status Pesanan', href: '/shop/order' },
+			{ label: 'Artikel & Panduan', href: '/blog' }
+		]
+	};
+	col2.children = [h2, storeMenu];
 
-	const col3 = makeBareColumn('Kontak');
+	const col3 = makeBareColumn('Informasi & Legal');
 	const h3 = createNodeFromWidget('heading');
-	h3.settings = { text: 'Hubungi Kami', tag: 'h4', align: 'left' };
-	const contact = createNodeFromWidget('text_editor');
-	contact.settings = { html: '<p>halo@domainanda.com<br/>Jakarta, Indonesia</p>' };
-	col3.children = [h3, contact];
+	h3.settings = { text: 'Informasi & Legal', tag: 'h4', align: 'left' };
+	const legalMenu = createNodeFromWidget('nav_menu');
+	legalMenu.settings = {
+		...legalMenu.settings,
+		source: 'footer',
+		layout: 'vertical',
+		gap: '0.5rem',
+		showMobileDrawer: false
+	};
+	col3.children = [h3, legalMenu];
 
-	grid.children = [col1, col2, col3];
+	const col4 = makeBareColumn('Dukungan & Pembayaran');
+	const h4 = createNodeFromWidget('heading');
+	h4.settings = { text: 'Layanan Pelanggan', tag: 'h4', align: 'left' };
+	const contact = createNodeFromWidget('text_editor');
+	contact.settings = {
+		html: '<p>Senin – Sabtu, 09.00 – 17.00 WIB<br/>Pembayaran: QRIS, Virtual Account, E-Wallet &amp; Transfer Bank</p>'
+	};
+	col4.children = [h4, contact];
+
+	grid.children = [col1, col2, col3, col4];
 
 	const divider = createNodeFromWidget('divider');
 	const copy = createNodeFromWidget('text_editor');
-	copy.settings = { html: '<p>© 2026 Hak Cipta Dilindungi.</p>' };
+	copy.settings = {
+		html: '<p style="font-size:12px;">© 2026 Hak Cipta Dilindungi. Seluruh transaksi diproses melalui sistem pembayaran terverifikasi.</p>'
+	};
 
 	wrapper.children = [grid, divider, copy];
 	outer.children = [wrapper];
@@ -1785,4 +1827,224 @@ export function createFooterPresetTree(presetId: FooterPresetId): BuilderNode[] 
 
 export function createDefaultFooterTree(): BuilderNode[] {
 	return createFooterPresetTree('classic_3col');
+}
+
+export function createDefaultHomepageTree(): BuilderNode[] {
+	// 1. Hero Section
+	const heroOuter = createNodeFromWidget('container');
+	heroOuter.label = 'Hero Utama';
+	heroOuter.styles = {
+		display: 'flex',
+		flexDirection: 'column',
+		width: '100%',
+		backgroundColor: 'var(--muted)',
+		borderWidth: '0 0 1px 0',
+		borderStyle: 'solid',
+		borderColor: 'var(--border)',
+		paddingTop: '4rem',
+		paddingBottom: '4rem',
+		paddingLeft: '1.5rem',
+		paddingRight: '1.5rem'
+	};
+	heroOuter.responsive = {
+		mobile: {
+			paddingTop: '2.75rem',
+			paddingBottom: '2.75rem',
+			paddingLeft: '1rem',
+			paddingRight: '1rem'
+		}
+	};
+
+	const heroInner = createNodeFromWidget('container');
+	heroInner.label = 'Konten Hero';
+	heroInner.styles = {
+		display: 'flex',
+		flexDirection: 'column',
+		alignItems: 'center',
+		gap: '1.25rem',
+		width: '100%',
+		maxWidth: '52rem',
+		marginLeft: 'auto',
+		marginRight: 'auto',
+		textAlign: 'center',
+		paddingTop: '0',
+		paddingBottom: '0',
+		paddingLeft: '0',
+		paddingRight: '0'
+	};
+
+	const heroTitle = createNodeFromWidget('heading');
+	heroTitle.settings = {
+		text: 'Produk Berkualitas & Layanan Digital Terpercaya dalam Satu Tempat',
+		tag: 'h1',
+		align: 'center'
+	};
+
+	const heroDesc = createNodeFromWidget('text_editor');
+	heroDesc.settings = {
+		html: '<p style="text-align:center;">Temukan produk fisik pilihan, produk digital siap pakai, dan layanan profesional dengan harga transparan, ongkos kirim otomatis, serta pembayaran instan yang aman.</p>'
+	};
+
+	const heroActions = makeBareRow({ gap: '0.75rem', justifyContent: 'center' });
+	heroActions.label = 'Tombol Hero';
+	const ctaPrimary = createNodeFromWidget('button');
+	ctaPrimary.settings = { label: 'Jelajahi Katalog', href: '/shop', variant: 'default' };
+	const ctaSecondary = createNodeFromWidget('button');
+	ctaSecondary.settings = { label: 'Cek Status Pesanan', href: '/shop/order', variant: 'outline' };
+	heroActions.children = [ctaPrimary, ctaSecondary];
+
+	heroInner.children = [heroTitle, heroDesc, heroActions];
+	heroOuter.children = [heroInner];
+
+	// 2. Keunggulan Layanan (3 Kolom)
+	const featuresOuter = createNodeFromWidget('container');
+	featuresOuter.label = 'Keunggulan Layanan';
+	featuresOuter.styles = {
+		display: 'flex',
+		flexDirection: 'column',
+		gap: '2rem',
+		width: '100%',
+		maxWidth: '72rem',
+		marginLeft: 'auto',
+		marginRight: 'auto',
+		paddingTop: '3.5rem',
+		paddingBottom: '3rem',
+		paddingLeft: '1.5rem',
+		paddingRight: '1.5rem'
+	};
+
+	const featuresHeading = createNodeFromWidget('heading');
+	featuresHeading.settings = {
+		text: 'Belanja Aman, Cepat, dan Transparan',
+		tag: 'h2',
+		align: 'center'
+	};
+
+	const featuresGrid = createNodeFromWidget('container');
+	featuresGrid.label = 'Grid Keunggulan';
+	featuresGrid.styles = {
+		display: 'grid',
+		gridColumns: 'repeat(3, minmax(0, 1fr))',
+		gap: '1.25rem',
+		width: '100%',
+		paddingTop: '0',
+		paddingBottom: '0',
+		paddingLeft: '0',
+		paddingRight: '0'
+	};
+	featuresGrid.responsive = {
+		tablet: { gridColumns: 'repeat(2, minmax(0, 1fr))' },
+		mobile: { gridColumns: '1fr' }
+	};
+
+	const feat1 = createNodeFromWidget('icon_box');
+	feat1.settings = {
+		icon: 'shield',
+		iconSize: 26,
+		title: 'Pembayaran Instan & Terverifikasi',
+		description: 'Mendukung QRIS, Virtual Account bank nasional, e-wallet, dan transfer bank dengan konfirmasi status otomatis.',
+		href: '/shop'
+	};
+
+	const feat2 = createNodeFromWidget('icon_box');
+	feat2.settings = {
+		icon: 'zap',
+		iconSize: 26,
+		title: 'Pengiriman Terlacak & Akses Digital',
+		description: 'Produk fisik dikirim dengan perhitungan ongkir real-time dan resi resmi; produk digital terbuka otomatis setelah lunas.',
+		href: '/shop/order'
+	};
+
+	const feat3 = createNodeFromWidget('icon_box');
+	feat3.settings = {
+		icon: 'check',
+		iconSize: 26,
+		title: 'Dukungan Pelanggan & Garansi Jelas',
+		description: 'Pantau pesanan kapan saja lewat halaman akun atau nomor order, lengkap dengan kebijakan privasi dan ketentuan resmi.',
+		href: '/terms'
+	};
+
+	featuresGrid.children = [feat1, feat2, feat3];
+	featuresOuter.children = [featuresHeading, featuresGrid];
+
+	// 3. FAQ Section
+	const faqOuter = createNodeFromWidget('container');
+	faqOuter.label = 'Pertanyaan Umum';
+	faqOuter.styles = {
+		display: 'flex',
+		flexDirection: 'column',
+		gap: '1.25rem',
+		width: '100%',
+		maxWidth: '52rem',
+		marginLeft: 'auto',
+		marginRight: 'auto',
+		paddingTop: '1.5rem',
+		paddingBottom: '3.5rem',
+		paddingLeft: '1.5rem',
+		paddingRight: '1.5rem'
+	};
+
+	const faqHeading = createNodeFromWidget('heading');
+	faqHeading.settings = {
+		text: 'Pertanyaan yang Sering Diajukan',
+		tag: 'h2',
+		align: 'center'
+	};
+
+	const faqList = createNodeFromWidget('accordion');
+	faqList.settings = {
+		items: [
+			{
+				title: 'Metode pembayaran apa saja yang tersedia?',
+				content: 'Anda dapat membayar secara instan menggunakan QRIS, Virtual Account (BCA, BRI, Mandiri, BNI), E-Wallet, atau Transfer Bank Manual sesuai opsi di halaman checkout.'
+			},
+			{
+				title: 'Kapan produk digital atau resi pengiriman tersedia?',
+				content: 'Untuk pembayaran online instan, status pesanan otomatis terkonfirmasi dalam hitungan detik dan link produk digital langsung terbuka di halaman Cek Pesanan maupun Akun Saya.'
+			},
+			{
+				title: 'Bagaimana cara melacak status pesanan saya?',
+				content: 'Buka menu Cek Pesanan lalu masukkan nomor pesanan (contoh: KB-20261223-XXXX) beserta email yang digunakan saat checkout.'
+			}
+		]
+	};
+
+	faqOuter.children = [faqHeading, faqList];
+
+	// 4. CTA Penutup
+	const ctaOuter = createNodeFromWidget('container');
+	ctaOuter.label = 'CTA Penutup';
+	ctaOuter.styles = {
+		display: 'flex',
+		flexDirection: 'column',
+		width: '100%',
+		maxWidth: '72rem',
+		marginLeft: 'auto',
+		marginRight: 'auto',
+		paddingTop: '0',
+		paddingBottom: '3.5rem',
+		paddingLeft: '1.5rem',
+		paddingRight: '1.5rem'
+	};
+
+	const ctaBox = createNodeFromWidget('message_box');
+	ctaBox.settings = {
+		variant: 'cta_dark',
+		title: '',
+		message: 'Siap memulai? Lihat katalog produk terbaru kami atau lacak pesanan Anda secara langsung.',
+		dismissible: false,
+		ctaLabel: 'Lihat Katalog Sekarang',
+		ctaHref: '/shop',
+		backgroundImage: ''
+	};
+	ctaOuter.children = [ctaBox];
+
+	return [heroOuter, featuresOuter, faqOuter, ctaOuter];
+}
+
+export function getDefaultBuilderTree(docId: string): BuilderNode[] | null {
+	if (docId === 'homepage') return createDefaultHomepageTree();
+	if (docId === 'global:header') return createDefaultHeaderTree();
+	if (docId === 'global:footer') return createDefaultFooterTree();
+	return null;
 }

@@ -667,4 +667,16 @@ describe('Phase 2 visual builder UX engine', () => {
 		});
 		assert.equal(invalid.success, false);
 	});
+
+	it('builds valid default professional trees for homepage, header, and footer', async () => {
+		const { getDefaultBuilderTree } = await import('../src/lib/builder/widget-registry.ts');
+		for (const docId of ['homepage', 'global:header', 'global:footer']) {
+			const tree = getDefaultBuilderTree(docId);
+			assert.ok(Array.isArray(tree) && tree.length > 0, `${docId} default harus terisi`);
+			for (const node of tree) {
+				assert.equal(builderNodeSchema.safeParse(node).success, true);
+			}
+		}
+		assert.equal(getDefaultBuilderTree('page:custom'), null);
+	});
 });

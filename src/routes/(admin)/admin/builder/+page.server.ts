@@ -10,6 +10,7 @@ import {
 	deleteBuilderDocument,
 	getBuilderDocument,
 	listBuilderTemplates,
+	restoreDefaultBuilderDocument,
 	saveBuilderDocument
 } from '#lib/server/builder-store.js';
 import { listNavigationItems, listPages } from '#lib/server/content-store.js';
@@ -250,5 +251,31 @@ export const actions: Actions = {
 		}
 		await deleteBuilderDocument(id, locals.supabase);
 		return { success: true, message: 'Template dihapus.', deletedTemplateId: id };
+	},
+
+	restoreDefault: async ({ request, locals }) => {
+		const formData = await request.formData();
+		const docId = resolveDocId(String(formData.get('docId') ?? 'homepage'));
+		requirePermission(locals, requiredBuilderPermission(docId));
+
+		const restored = await restoreDefaultBuilderDocument(docId, locals.supabase);
+		if (!restored) {
+			return fail(400, { error: 'Dokumen ini tidak memiliki template default bawaan.' });
+		}
+
+		await recordAuditLog(
+			{
+				action: 'builder.document.restore_default',
+				targetType: 'builder_documents',
+				targetId: docId
+			},
+			locals
+		);
+
+		return {
+			success: true,
+			message: 'Tampilan default profesional dipulihkan (cadangan versi sebelumnya tersimpan di tab Template).',
+			restoredTree: restored.tree
+		};
 	}
 };

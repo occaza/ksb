@@ -15,6 +15,7 @@
 		Monitor,
 		Plus,
 		Redo2,
+		RotateCcw,
 		Search,
 		Smartphone,
 		Tablet,
@@ -87,6 +88,8 @@
 	let navigatorDragOverId = $state<string | null>(null);
 	let confirmingDeleteId = $state<string | null>(null);
 	let confirmingClearCanvas = $state(false);
+	let confirmingRestoreDefault = $state(false);
+	let restoringDefault = $state(false);
 
 	let homepageMode = $state<'sections' | 'static_page' | 'blog_feed'>('sections');
 	let homepagePageSlug = $state('');
@@ -168,6 +171,10 @@
 		tree = nextTree;
 		history = pushHistory(history, nextTree);
 	}
+
+	let hasDefaultTemplate = $derived(
+		data.docId === 'homepage' || data.docId === 'global:header' || data.docId === 'global:footer'
+	);
 
 	function handleUndo() {
 		if (!canUndo(history)) return;
@@ -721,6 +728,51 @@
 				<Button type="button" variant="outline" size="sm" onclick={() => (presetLibraryOpen = true)}>
 					Preset Situs
 				</Button>
+			{/if}
+
+			{#if hasDefaultTemplate}
+				{#if confirmingRestoreDefault}
+					<form
+						method="POST"
+						action={data.docId === 'homepage'
+							? '?/restoreDefault'
+							: `?/restoreDefault&doc=${encodeURIComponent(data.docId)}`}
+						use:enhance={() => {
+							restoringDefault = true;
+							return async ({ update }) => {
+								await update({ reset: false });
+								restoringDefault = false;
+								confirmingRestoreDefault = false;
+							};
+						}}
+						class="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs"
+					>
+						<input type="hidden" name="docId" value={data.docId} />
+						<span class="text-muted-foreground">Pulihkan default?</span>
+						<Button type="submit" size="xs" disabled={restoringDefault}>
+							{restoringDefault ? 'Memulihkan...' : 'Ya'}
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							size="xs"
+							onclick={() => (confirmingRestoreDefault = false)}
+						>
+							Batal
+						</Button>
+					</form>
+				{:else}
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onclick={() => (confirmingRestoreDefault = true)}
+						title="Kembalikan ke tampilan default profesional (versi lama otomatis dibackup ke tab Template)"
+					>
+						<RotateCcw class="size-3.5" aria-hidden="true" />
+						Pulihkan Default
+					</Button>
+				{/if}
 			{/if}
 
 			{#if confirmingClearCanvas}
