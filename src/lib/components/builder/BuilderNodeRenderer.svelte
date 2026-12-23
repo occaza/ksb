@@ -506,6 +506,10 @@
 		class={cn(
 			classAttr,
 			animClasses,
+			node.type === 'nav_menu' &&
+				String(node.settings.layout ?? 'horizontal') === 'horizontal' &&
+				Boolean(node.settings.showMobileDrawer ?? true) &&
+				(editable && previewDevice === 'mobile' ? 'order-last' : 'order-last sm:order-none'),
 			editable && 'relative transition-shadow',
 			editable && !isSelected && !isDragTarget && 'hover:outline hover:outline-primary/50 hover:outline-dashed',
 			isSelected && 'ring-2 ring-primary ring-offset-1',
