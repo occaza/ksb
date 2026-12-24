@@ -1920,13 +1920,10 @@ export function createDefaultHomepageTree(): BuilderNode[] {
 		flexDirection: 'column',
 		gap: '2rem',
 		width: '100%',
-		maxWidth: '72rem',
-		marginLeft: 'auto',
-		marginRight: 'auto',
 		paddingTop: '3.5rem',
 		paddingBottom: '3rem',
-		paddingLeft: '1.5rem',
-		paddingRight: '1.5rem'
+		paddingLeft: 'max(1.5rem, calc((100% - 72rem) / 2))',
+		paddingRight: 'max(1.5rem, calc((100% - 72rem) / 2))'
 	};
 
 	const featuresHeading = createNodeFromWidget('heading');
@@ -1991,13 +1988,10 @@ export function createDefaultHomepageTree(): BuilderNode[] {
 		flexDirection: 'column',
 		gap: '1.25rem',
 		width: '100%',
-		maxWidth: '52rem',
-		marginLeft: 'auto',
-		marginRight: 'auto',
 		paddingTop: '1.5rem',
 		paddingBottom: '3.5rem',
-		paddingLeft: '1.5rem',
-		paddingRight: '1.5rem'
+		paddingLeft: 'max(1.5rem, calc((100% - 52rem) / 2))',
+		paddingRight: 'max(1.5rem, calc((100% - 52rem) / 2))'
 	};
 
 	const faqHeading = createNodeFromWidget('heading');
@@ -2034,13 +2028,10 @@ export function createDefaultHomepageTree(): BuilderNode[] {
 		display: 'flex',
 		flexDirection: 'column',
 		width: '100%',
-		maxWidth: '72rem',
-		marginLeft: 'auto',
-		marginRight: 'auto',
 		paddingTop: '0',
 		paddingBottom: '3.5rem',
-		paddingLeft: '1.5rem',
-		paddingRight: '1.5rem'
+		paddingLeft: 'max(1.5rem, calc((100% - 72rem) / 2))',
+		paddingRight: 'max(1.5rem, calc((100% - 72rem) / 2))'
 	};
 
 	const ctaBox = createNodeFromWidget('message_box');

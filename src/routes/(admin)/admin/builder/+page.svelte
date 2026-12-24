@@ -372,9 +372,14 @@
 		patchSelectedStyles({ [key]: value || undefined });
 	}
 
+	function isBoxedBgFull(styles: NodeStyleConfig): boolean {
+		return Boolean(styles.paddingLeft?.includes('calc((100% -'));
+	}
+
 	function applyWidthModeToAllSections(mode: 'full' | 'boxed') {
 		if (tree.length === 0) return;
 		const nextTree = tree.map((rootNode) => {
+			const resetCalcPad = isBoxedBgFull(rootNode.styles);
 			const nextStyles: NodeStyleConfig =
 				mode === 'full'
 					? {
@@ -382,14 +387,17 @@
 							width: '100%',
 							maxWidth: undefined,
 							marginLeft: undefined,
-							marginRight: undefined
+							marginRight: undefined,
+							...(resetCalcPad ? { paddingLeft: '1.5rem', paddingRight: '1.5rem' } : {})
 						}
 					: {
 							...rootNode.styles,
 							width: '100%',
-							maxWidth: '72rem',
-							marginLeft: 'auto',
-							marginRight: 'auto'
+							maxWidth: undefined,
+							marginLeft: undefined,
+							marginRight: undefined,
+							paddingLeft: 'max(1.5rem, calc((100% - 72rem) / 2))',
+							paddingRight: 'max(1.5rem, calc((100% - 72rem) / 2))'
 						};
 			return {
 				...rootNode,
@@ -664,7 +672,7 @@
 						onclick={() => applyWidthModeToAllSections('full')}
 						title="Atur semua section jadi Full Width"
 						class="rounded px-2 py-1 font-medium transition-colors {tree.every(
-							(n) => !(n.styles.maxWidth && n.styles.maxWidth !== '100%')
+							(n) => !(n.styles.maxWidth && n.styles.maxWidth !== '100%') && !isBoxedBgFull(n.styles)
 						)
 							? 'bg-background text-foreground shadow-xs'
 							: 'text-muted-foreground hover:text-foreground'}"
@@ -674,9 +682,11 @@
 					<button
 						type="button"
 						onclick={() => applyWidthModeToAllSections('boxed')}
-						title="Atur semua section jadi Boxed (72rem)"
+						title="Atur semua section jadi Boxed (72rem) dengan background tetap full layar"
 						class="rounded px-2 py-1 font-medium transition-colors {tree.every(
-							(n) => Boolean(n.styles.maxWidth && n.styles.maxWidth !== '100%')
+							(n) =>
+								Boolean(n.styles.maxWidth && n.styles.maxWidth !== '100%') ||
+								isBoxedBgFull(n.styles)
 						)
 							? 'bg-background text-foreground shadow-xs'
 							: 'text-muted-foreground hover:text-foreground'}"
@@ -4718,9 +4728,9 @@
 
 							<!-- Dimensions -->
 							<div class="space-y-2 border-b border-border pb-3">
-								<div class="flex items-center justify-between gap-2">
+								<div class="flex flex-wrap items-center justify-between gap-2">
 									<p class="font-semibold text-foreground">Dimensi</p>
-									<div class="flex items-center gap-1">
+									<div class="flex flex-wrap items-center gap-1">
 										<button
 											type="button"
 											onclick={() =>
@@ -4728,11 +4738,14 @@
 													width: '100%',
 													maxWidth: undefined,
 													marginLeft: undefined,
-													marginRight: undefined
+													marginRight: undefined,
+													...(isBoxedBgFull(selectedNode.styles)
+														? { paddingLeft: '1.5rem', paddingRight: '1.5rem' }
+														: {})
 												})}
 											class="rounded border px-2 py-0.5 text-[10px] font-medium transition-colors {!(
 												selectedNode.styles.maxWidth && selectedNode.styles.maxWidth !== '100%'
-											)
+											) && !isBoxedBgFull(selectedNode.styles)
 												? 'border-primary bg-primary/10 text-primary'
 												: 'border-border text-muted-foreground hover:border-primary hover:text-foreground'}"
 										>
@@ -4740,19 +4753,43 @@
 										</button>
 										<button
 											type="button"
+											title="Background tetap full kanan-kiri layar, isi konten dibatasi 72rem di tengah"
+											onclick={() =>
+												patchSelectedStyles({
+													width: '100%',
+													maxWidth: undefined,
+													marginLeft: undefined,
+													marginRight: undefined,
+													paddingLeft: 'max(1.5rem, calc((100% - 72rem) / 2))',
+													paddingRight: 'max(1.5rem, calc((100% - 72rem) / 2))'
+												})}
+											class="rounded border px-2 py-0.5 text-[10px] font-medium transition-colors {isBoxedBgFull(
+												selectedNode.styles
+											)
+												? 'border-primary bg-primary/10 text-primary'
+												: 'border-border text-muted-foreground hover:border-primary hover:text-foreground'}"
+										>
+											Boxed (BG Full)
+										</button>
+										<button
+											type="button"
+											title="Kotak elemen dan background dibatasi 72rem di tengah"
 											onclick={() =>
 												patchSelectedStyles({
 													width: '100%',
 													maxWidth: '72rem',
 													marginLeft: 'auto',
-													marginRight: 'auto'
+													marginRight: 'auto',
+													...(isBoxedBgFull(selectedNode.styles)
+														? { paddingLeft: '1.5rem', paddingRight: '1.5rem' }
+														: {})
 												})}
 											class="rounded border px-2 py-0.5 text-[10px] font-medium transition-colors {selectedNode.styles.maxWidth &&
 											selectedNode.styles.maxWidth !== '100%'
 												? 'border-primary bg-primary/10 text-primary'
 												: 'border-border text-muted-foreground hover:border-primary hover:text-foreground'}"
 										>
-											Boxed (72rem)
+											Boxed (Kotak)
 										</button>
 									</div>
 								</div>
