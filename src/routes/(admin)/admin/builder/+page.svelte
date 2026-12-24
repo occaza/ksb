@@ -4778,6 +4778,48 @@
 										</div>
 									</div>
 								{/if}
+								{#if selectedNode.type === 'container'}
+									<div class="flex flex-wrap items-center justify-between gap-2">
+										<span class="text-[11px] text-muted-foreground">Tinggi</span>
+										<div class="flex flex-wrap gap-1">
+											<button
+												type="button"
+												onclick={() =>
+													patchSelectedStyles({
+														minHeight: undefined,
+														height: undefined
+													})}
+												class="rounded border px-2 py-0.5 text-[10px] font-medium transition-colors {!selectedNode.styles.minHeight &&
+												!selectedNode.styles.height
+													? 'border-primary bg-primary/10 text-primary'
+													: 'border-border text-muted-foreground hover:border-primary hover:text-foreground'}"
+											>
+												Auto
+											</button>
+											{#each [
+												{ label: '75dvh', value: '75dvh' },
+												{ label: '90dvh', value: '90dvh' },
+												{ label: 'Full (100dvh)', value: '100dvh' }
+											] as hPreset (hPreset.value)}
+												<button
+													type="button"
+													onclick={() =>
+														patchSelectedStyles({
+															minHeight: hPreset.value,
+															height: undefined,
+															justifyContent: selectedNode.styles.justifyContent || 'center'
+														})}
+													class="rounded border px-2 py-0.5 text-[10px] font-medium transition-colors {selectedNode.styles.minHeight ===
+													hPreset.value
+														? 'border-primary bg-primary/10 text-primary'
+														: 'border-border text-muted-foreground hover:border-primary hover:text-foreground'}"
+												>
+													{hPreset.label}
+												</button>
+											{/each}
+										</div>
+									</div>
+								{/if}
 								<div class="grid grid-cols-2 gap-2">
 									<Input
 										class="h-8 text-xs"
