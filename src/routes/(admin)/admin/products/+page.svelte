@@ -408,7 +408,7 @@
 						{@const sales = getSales(product.id)}
 						<tr class="transition-colors hover:bg-muted/20">
 							<td class="px-4 py-3">
-								<div class="flex items-center gap-3">
+								<div class="flex max-w-[240px] items-center gap-3 lg:max-w-[320px] xl:max-w-[380px]">
 									{#if product.imageUrl}
 										<img
 											src={product.imageUrl}
@@ -421,28 +421,34 @@
 											<Package class="size-4 text-muted-foreground" aria-hidden="true" />
 										</div>
 									{/if}
-									<div class="min-w-0">
+									<div class="min-w-0 flex-1 overflow-hidden">
 										<div class="flex items-center gap-1.5">
 											<a
 												href="/admin/products/new?edit={product.id}"
+												title={product.title}
 												class="truncate font-medium text-foreground hover:underline"
 											>
 												{product.title}
 											</a>
 											{#if product.featured}
-												<Badge variant="secondary" class="px-1.5 py-0 text-[10px]">Unggulan</Badge>
+												<Badge variant="secondary" class="shrink-0 px-1.5 py-0 text-[10px]">
+													Unggulan
+												</Badge>
 											{/if}
 										</div>
-										<p class="truncate text-xs text-muted-foreground">
+										<p
+											title="{product.category} · /{product.slug}{product.sku ? ` · ${product.sku}` : ''}"
+											class="truncate text-xs text-muted-foreground"
+										>
 											{product.category} · /{product.slug}{product.sku ? ` · ${product.sku}` : ''}
 										</p>
 									</div>
 								</div>
 							</td>
-							<td class="px-4 py-3 text-xs">
+							<td class="px-4 py-3 text-xs whitespace-nowrap">
 								<Badge variant="outline">{TYPE_LABELS[product.productType]}</Badge>
 							</td>
-							<td class="px-4 py-3 text-xs">
+							<td class="px-4 py-3 text-xs whitespace-nowrap">
 								<span class="font-medium text-foreground tabular-nums">
 									{formatStorePrice(effectivePrice, data.storeSettings)}
 								</span>
@@ -452,7 +458,7 @@
 									</span>
 								{/if}
 							</td>
-							<td class="px-4 py-3 text-xs tabular-nums">
+							<td class="px-4 py-3 text-xs whitespace-nowrap tabular-nums">
 								<p class="font-medium text-foreground">{sales.soldCount} unit</p>
 								{#if sales.revenue > 0}
 									<p class="text-[11px] text-muted-foreground">
@@ -464,7 +470,7 @@
 									</p>
 								{/if}
 							</td>
-							<td class="px-4 py-3 text-xs tabular-nums">
+							<td class="px-4 py-3 text-xs whitespace-nowrap tabular-nums">
 								{#if product.productType === 'physical'}
 									<span
 										class={outOfStock
@@ -479,12 +485,12 @@
 									<span class="text-muted-foreground">—</span>
 								{/if}
 							</td>
-							<td class="px-4 py-3">
+							<td class="px-4 py-3 whitespace-nowrap">
 								<Badge variant={product.status === 'published' ? 'default' : 'secondary'}>
 									{product.status === 'published' ? 'Published' : 'Draft'}
 								</Badge>
 							</td>
-							<td class="px-4 py-3 text-right">
+							<td class="px-4 py-3 text-right whitespace-nowrap">
 								<div class="inline-flex items-center gap-1">
 									{#if product.status === 'published'}
 										<Button
