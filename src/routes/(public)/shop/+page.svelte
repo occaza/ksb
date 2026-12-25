@@ -7,6 +7,7 @@
 		List,
 		MessageCircle,
 		Package,
+		Search,
 		ShoppingBag,
 		ShoppingCart,
 		SlidersHorizontal,
@@ -28,12 +29,22 @@
 	import ShopFilterSidebar from '#lib/components/store/ShopFilterSidebar.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	let addedId = $state<string | null>(null);
 	let mobileFilterOpen = $state(false);
 	let viewMode = $state<'grid' | 'list'>('grid');
+	let searchDraft = $state('');
+
+	$effect(() => {
+		searchDraft = data.filters.search;
+	});
+
+	function submitSearch() {
+		void goto(buildShopFilterUrl(data.filters, { search: searchDraft.trim() }));
+	}
 
 	onMount(() => {
 		cartStore.init();
@@ -75,7 +86,7 @@
 	<title>Toko | {data.storeSettings.storeName}</title>
 </svelte:head>
 
-<section class="mx-auto max-w-[84rem] px-4 py-8 sm:px-6 sm:py-10">
+<section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
 	<header class="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
 		<div class="space-y-1">
 			<h1 class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -123,7 +134,7 @@
 	</header>
 
 	<!-- 2-Column Shop Layout: Sidebar Filter Modular + Grid Produk 4 Kolom -->
-	<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+	<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
 		<aside
 			aria-label="Filter dan konfigurasi katalog"
 			class="hidden rounded-xl border border-border bg-card p-4 lg:sticky lg:top-20 lg:block lg:self-start"
@@ -140,7 +151,52 @@
 
 		<div class="min-w-0">
 			<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-				<div class="flex flex-wrap items-center gap-1.5">
+				<form
+					onsubmit={(e) => {
+						e.preventDefault();
+						submitSearch();
+					}}
+					class="relative flex-1 sm:max-w-xs"
+				>
+					<Search
+						class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
+						aria-hidden="true"
+					/>
+					<Input
+						type="search"
+						bind:value={searchDraft}
+						placeholder="Cari produk..."
+						aria-label="Cari produk"
+						class="h-9 w-full pl-8.5 text-xs"
+					/>
+				</form>
+
+				<div class="flex items-center gap-1 rounded-md border border-border bg-card p-0.5">
+					<button
+						type="button"
+						aria-label="Tampilan Grid"
+						onclick={() => (viewMode = 'grid')}
+						class="rounded p-1.5 transition-colors {viewMode === 'grid'
+							? 'bg-muted text-foreground'
+							: 'text-muted-foreground hover:text-foreground'}"
+					>
+						<LayoutGrid class="size-3.5" aria-hidden="true" />
+					</button>
+					<button
+						type="button"
+						aria-label="Tampilan Daftar"
+						onclick={() => (viewMode = 'list')}
+						class="rounded p-1.5 transition-colors {viewMode === 'list'
+							? 'bg-muted text-foreground'
+							: 'text-muted-foreground hover:text-foreground'}"
+					>
+						<List class="size-3.5" aria-hidden="true" />
+					</button>
+				</div>
+			</div>
+
+			{#if activeFilterCount > 0}
+				<div class="mb-4 flex flex-wrap items-center gap-1.5">
 					{#if data.filters.search}
 						<a
 							href={buildShopFilterUrl(data.filters, { search: '' })}
@@ -211,30 +267,7 @@
 						</a>
 					{/if}
 				</div>
-
-				<div class="ml-auto flex items-center gap-1 rounded-md border border-border bg-card p-0.5">
-					<button
-						type="button"
-						aria-label="Tampilan Grid"
-						onclick={() => (viewMode = 'grid')}
-						class="rounded p-1.5 transition-colors {viewMode === 'grid'
-							? 'bg-muted text-foreground'
-							: 'text-muted-foreground hover:text-foreground'}"
-					>
-						<LayoutGrid class="size-3.5" aria-hidden="true" />
-					</button>
-					<button
-						type="button"
-						aria-label="Tampilan Daftar"
-						onclick={() => (viewMode = 'list')}
-						class="rounded p-1.5 transition-colors {viewMode === 'list'
-							? 'bg-muted text-foreground'
-							: 'text-muted-foreground hover:text-foreground'}"
-					>
-						<List class="size-3.5" aria-hidden="true" />
-					</button>
-				</div>
-			</div>
+			{/if}
 
 			{#if data.products.length === 0}
 				<div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-16 text-center">

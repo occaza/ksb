@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { RotateCcw, Search, Truck } from 'lucide-svelte';
+	import { RotateCcw, Truck } from 'lucide-svelte';
 	import {
 		formatStorePrice,
 		type ProductType,
@@ -37,7 +37,6 @@
 		onApplied?: () => void;
 	} = $props();
 
-	let draftSearch = $state('');
 	let draftCategory = $state('all');
 	let draftType = $state<'all' | ProductType>('all');
 	let draftMinPrice = $state('');
@@ -48,7 +47,6 @@
 	let draftSort = $state<ShopSortMode>('newest');
 
 	$effect(() => {
-		draftSearch = filters.search;
 		draftCategory = filters.category;
 		draftType = filters.productType;
 		draftMinPrice = filters.minPrice !== null ? String(filters.minPrice) : '';
@@ -67,7 +65,6 @@
 		const target = buildShopFilterUrl(
 			filters,
 			{
-				search: draftSearch.trim(),
 				category: draftCategory,
 				productType: draftType,
 				minPrice: minNum !== null && Number.isFinite(minNum) ? minNum : null,
@@ -97,28 +94,6 @@
 	class="space-y-5"
 >
 	<div class="space-y-2">
-		<label
-			for="shop-filter-search"
-			class="text-xs font-semibold tracking-wide text-foreground uppercase"
-		>
-			Cari Produk
-		</label>
-		<div class="relative">
-			<Search
-				class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
-				aria-hidden="true"
-			/>
-			<Input
-				id="shop-filter-search"
-				type="search"
-				bind:value={draftSearch}
-				placeholder="Nama atau kata kunci..."
-				class="h-9 pl-8.5 text-xs"
-			/>
-		</div>
-	</div>
-
-	<div class="space-y-2 border-t border-border pt-4">
 		<label
 			for="shop-filter-sort"
 			class="text-xs font-semibold tracking-wide text-foreground uppercase"
