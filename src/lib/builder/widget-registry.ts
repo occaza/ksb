@@ -1248,7 +1248,7 @@ registerWidget({
 	})
 });
 
-export type HeaderPresetId = 'classic' | 'centered' | 'topbar_split';
+export type HeaderPresetId = 'classic' | 'centered' | 'topbar_split' | 'marketplace';
 
 export const HEADER_PRESETS: Array<{
 	id: HeaderPresetId;
@@ -1269,6 +1269,11 @@ export const HEADER_PRESETS: Array<{
 		id: 'topbar_split',
 		name: 'Topbar + Menu Tengah',
 		description: 'Baris info promo di atas, brand kiri, menu tengah, dan CTA kanan.'
+	},
+	{
+		id: 'marketplace',
+		name: 'Marketplace (Search + Topbar)',
+		description: 'Topbar utilitas di atas, brand kiri, search lebar + sub-menu di tengah, dan keranjang di kanan.'
 	}
 ];
 
@@ -1291,6 +1296,191 @@ function makeBareRow(extra: NodeStyleConfig = {}): BuilderNode {
 }
 
 export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] {
+	if (presetId === 'marketplace') {
+		const outer = createNodeFromWidget('container');
+		outer.label = 'Header Marketplace';
+		outer.styles = {
+			display: 'flex',
+			flexDirection: 'column',
+			width: '100%',
+			backgroundColor: 'var(--primary)',
+			color: 'var(--primary-foreground)',
+			position: 'sticky',
+			zIndex: '30',
+			paddingTop: '0',
+			paddingBottom: '0',
+			paddingLeft: '0',
+			paddingRight: '0'
+		};
+
+		const topbar = makeBareRow({
+			justifyContent: 'space-between',
+			width: '100%',
+			maxWidth: '72rem',
+			marginLeft: 'auto',
+			marginRight: 'auto',
+			paddingTop: '0.35rem',
+			paddingBottom: '0.2rem',
+			paddingLeft: '1.5rem',
+			paddingRight: '1.5rem',
+			fontSize: '0.75rem'
+		});
+		topbar.label = 'Topbar Utilitas';
+		topbar.responsive = { hideOnMobile: true };
+
+		const topLinks = createNodeFromWidget('nav_menu');
+		topLinks.label = 'Tautan Topbar';
+		topLinks.settings = {
+			...topLinks.settings,
+			source: 'custom',
+			layout: 'horizontal',
+			align: 'left',
+			gap: '1rem',
+			showThemeToggle: false,
+			showMobileDrawer: false,
+			linkColor: 'var(--primary-foreground)',
+			items: [
+				{ label: 'Beranda', href: '/' },
+				{ label: 'Katalog', href: '/shop' },
+				{ label: 'Cek Pesanan', href: '/shop/order' },
+				{ label: 'Blog', href: '/blog' }
+			]
+		};
+
+		const topRight = makeBareRow({ gap: '0.5rem' });
+		topRight.label = 'Akun & Tema Topbar';
+		const switcher = createNodeFromWidget('theme_toggle');
+		const account = createNodeFromWidget('account_menu');
+		account.settings = {
+			...account.settings,
+			variant: 'ghost'
+		};
+		topRight.children = [switcher, account];
+		topbar.children = [topLinks, topRight];
+
+		const mainBar = createNodeFromWidget('container');
+		mainBar.label = 'Bar Utama Marketplace';
+		mainBar.styles = {
+			display: 'grid',
+			gridColumns: 'auto 1fr auto',
+			alignItems: 'center',
+			gap: '1.25rem',
+			width: '100%',
+			maxWidth: '72rem',
+			marginLeft: 'auto',
+			marginRight: 'auto',
+			paddingTop: '0.5rem',
+			paddingBottom: '0.85rem',
+			paddingLeft: '1.5rem',
+			paddingRight: '1.5rem'
+		};
+		mainBar.responsive = {
+			mobile: {
+				display: 'flex',
+				flexWrap: 'wrap',
+				justifyContent: 'space-between',
+				gap: '0.65rem',
+				paddingLeft: '1rem',
+				paddingRight: '1rem'
+			}
+		};
+
+		const brand = createNodeFromWidget('site_brand');
+		brand.settings = {
+			...brand.settings,
+			fontSize: '1.35rem'
+		};
+		brand.styles = {
+			...brand.styles,
+			color: 'var(--primary-foreground)'
+		};
+
+		const centerCol = createNodeFromWidget('container');
+		centerCol.label = 'Kolom Pencarian & Sub-Menu';
+		centerCol.classes = ['order-last', 'sm:order-none'];
+		centerCol.styles = {
+			display: 'flex',
+			flexDirection: 'column',
+			gap: '0.35rem',
+			width: '100%',
+			paddingTop: '0',
+			paddingBottom: '0',
+			paddingLeft: '0',
+			paddingRight: '0'
+		};
+		centerCol.responsive = {
+			mobile: {
+				width: '100%'
+			}
+		};
+
+		const searchBox = createNodeFromWidget('search_box');
+		searchBox.label = 'Pencarian Produk';
+		searchBox.settings = {
+			...searchBox.settings,
+			placeholder: 'Cari produk, promo, atau kategori...',
+			actionPath: '/shop',
+			paramName: 'q',
+			width: '100%'
+		};
+
+		const subNav = createNodeFromWidget('nav_menu');
+		subNav.label = 'Menu Kategori Cepat';
+		subNav.styles = {
+			...subNav.styles,
+			fontSize: '0.75rem'
+		};
+		subNav.responsive = { hideOnMobile: true };
+		subNav.settings = {
+			...subNav.settings,
+			source: 'custom',
+			layout: 'horizontal',
+			align: 'left',
+			gap: '1rem',
+			showThemeToggle: false,
+			showMobileDrawer: false,
+			linkColor: 'var(--primary-foreground)',
+			items: [
+				{ label: 'Semua Produk', href: '/shop' },
+				{ label: 'Promo', href: '/shop?promo=1' },
+				{ label: 'Produk Fisik', href: '/shop?type=physical' },
+				{ label: 'Produk Digital', href: '/shop?type=digital' },
+				{ label: 'Layanan', href: '/shop?type=service' },
+				{ label: 'Cek Pesanan', href: '/shop/order' }
+			]
+		};
+		centerCol.children = [searchBox, subNav];
+
+		const rightRow = makeBareRow({ gap: '0.5rem' });
+		rightRow.label = 'Keranjang & Menu Mobile';
+		const cart = createNodeFromWidget('cart_button');
+		cart.settings = {
+			...cart.settings,
+			showLabel: false,
+			variant: 'outline'
+		};
+		const mobileDrawerNav = createNodeFromWidget('nav_menu');
+		mobileDrawerNav.label = 'Menu Drawer Mobile';
+		mobileDrawerNav.responsive = {
+			hideOnDesktop: true,
+			hideOnTablet: true
+		};
+		mobileDrawerNav.settings = {
+			...mobileDrawerNav.settings,
+			source: 'header',
+			layout: 'horizontal',
+			showThemeToggle: false,
+			showMobileDrawer: true,
+			showDrawerAccount: true,
+			showDrawerThemeToggle: true
+		};
+		rightRow.children = [cart, mobileDrawerNav];
+
+		mainBar.children = [brand, centerCol, rightRow];
+		outer.children = [topbar, mainBar];
+		return [outer];
+	}
+
 	if (presetId === 'centered') {
 		const outer = createNodeFromWidget('container');
 		outer.label = 'Header Brand Tengah';

@@ -520,7 +520,7 @@ describe('Phase 2 visual builder UX engine', () => {
 		assert.ok(css.includes('@media (max-width: 639px)'));
 		assert.ok(css.includes('display: none !important'));
 
-		assert.equal(HEADER_PRESETS.length, 3);
+		assert.equal(HEADER_PRESETS.length, 4);
 		for (const preset of HEADER_PRESETS) {
 			const headerTree = createHeaderPresetTree(preset.id);
 			assert.equal(builderTreeSchema.safeParse(headerTree).success, true);

@@ -113,7 +113,9 @@
 
 	let rootNodeEl = $state<HTMLDivElement | null>(null);
 	let animEntrance = $derived(node.animation?.entrance ?? 'none');
-	let animDuration = $derived(Math.min(3000, Math.max(100, Number(node.animation?.durationMs ?? 500))));
+	let animDuration = $derived(
+		Math.min(3000, Math.max(100, Number(node.animation?.durationMs ?? 500)))
+	);
 	let animDelay = $derived(Math.min(3000, Math.max(0, Number(node.animation?.delayMs ?? 0))));
 	let animOnce = $derived(node.animation?.once ?? true);
 	let animHover = $derived(node.animation?.hoverEffect ?? 'none');
@@ -125,7 +127,9 @@
 			: ''
 	);
 	let combinedStyle = $derived(
-		animStyleVars ? `${inlineStyle}${inlineStyle && !inlineStyle.endsWith(';') ? ';' : ''}${animStyleVars}` : inlineStyle
+		animStyleVars
+			? `${inlineStyle}${inlineStyle && !inlineStyle.endsWith(';') ? ';' : ''}${animStyleVars}`
+			: inlineStyle
 	);
 	let animClasses = $derived(
 		[
@@ -351,7 +355,9 @@
 			});
 			if (!res.ok) throw new Error('Gagal mengirim formulir.');
 			formStatus = 'success';
-			formFeedback = String(node.settings.successMessage ?? 'Terima kasih, pesan Anda telah terkirim.');
+			formFeedback = String(
+				node.settings.successMessage ?? 'Terima kasih, pesan Anda telah terkirim.'
+			);
 			formName = '';
 			formEmail = '';
 			formPhone = '';
@@ -380,8 +386,12 @@
 
 		const rect = hotspotContainerEl.getBoundingClientRect();
 		const computePos = (clientX: number, clientY: number) => {
-			const x = Math.round(Math.min(98, Math.max(2, ((clientX - rect.left) / Math.max(1, rect.width)) * 100)));
-			const y = Math.round(Math.min(98, Math.max(2, ((clientY - rect.top) / Math.max(1, rect.height)) * 100)));
+			const x = Math.round(
+				Math.min(98, Math.max(2, ((clientX - rect.left) / Math.max(1, rect.width)) * 100))
+			);
+			const y = Math.round(
+				Math.min(98, Math.max(2, ((clientY - rect.top) / Math.max(1, rect.height)) * 100))
+			);
 			return { x, y };
 		};
 
@@ -404,7 +414,9 @@
 				? (node.settings.spots as Array<Record<string, unknown>>)
 				: [];
 			if (hotspotDidMove && spots[idx]) {
-				const nextSpots = spots.map((sp, i) => (i === idx ? { ...sp, x: finalPos.x, y: finalPos.y } : sp));
+				const nextSpots = spots.map((sp, i) =>
+					i === idx ? { ...sp, x: finalPos.x, y: finalPos.y } : sp
+				);
 				onupdatesetting?.(node.id, 'spots', nextSpots);
 			}
 			draggingHotspotIndex = null;
@@ -509,16 +521,21 @@
 			node.type === 'nav_menu' &&
 				String(node.settings.layout ?? 'horizontal') === 'horizontal' &&
 				Boolean(node.settings.showMobileDrawer ?? true) &&
-				(editable && previewDevice === 'mobile' ? 'order-last' : 'order-last sm:order-none'),
+				(editable && previewDevice === 'mobile' ? 'order-last' : 'order-last sm:order-0'),
 			editable && 'relative transition-shadow',
-			editable && !isSelected && !isDragTarget && 'hover:outline hover:outline-primary/50 hover:outline-dashed',
+			editable &&
+				!isSelected &&
+				!isDragTarget &&
+				'hover:outline hover:outline-primary/50 hover:outline-dashed',
 			isSelected && 'ring-2 ring-primary ring-offset-1',
 			isDragTarget && 'bg-primary/5 ring-2 ring-blue-500',
 			editable && (node.hidden || isHiddenOnDevice) && 'opacity-40'
 		)}
 	>
 		{#if editable && isHiddenOnDevice}
-			<span class="pointer-events-none absolute top-1 right-1 z-20 rounded bg-muted/90 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+			<span
+				class="pointer-events-none absolute top-1 right-1 z-20 rounded bg-muted/90 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+			>
 				Disembunyikan ({previewDevice})
 			</span>
 		{/if}
@@ -575,7 +592,7 @@
 						}
 					}}
 					onclick={(e) => e.stopPropagation()}
-					class="w-full rounded border border-primary bg-background/90 px-2 py-1 text-inherit font-inherit outline-none"
+					class="font-inherit w-full rounded border border-primary bg-background/90 px-2 py-1 text-inherit outline-none"
 				/>
 			{:else}
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -792,9 +809,7 @@
 						? 'transition-all duration-300 group-hover:scale-105 group-hover:blur-[2px]'
 						: ''}
 			{@const boxHoverClass =
-				hoverEffect === 'bounce'
-					? 'transition-transform duration-300 hover:-translate-y-1.5'
-					: ''}
+				hoverEffect === 'bounce' ? 'transition-transform duration-300 hover:-translate-y-1.5' : ''}
 			{#if stylePreset === 'vertical'}
 				<div
 					class={cn(
@@ -804,9 +819,15 @@
 				>
 					<div class="relative overflow-hidden bg-muted" style:aspect-ratio={ratio}>
 						{#if imageUrl}
-							<img src={imageUrl} alt={title} class={cn('h-full w-full object-cover', imgHoverClass)} />
+							<img
+								src={imageUrl}
+								alt={title}
+								class={cn('h-full w-full object-cover', imgHoverClass)}
+							/>
 						{:else if editable}
-							<div class="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+							<div
+								class="flex h-full w-full items-center justify-center text-xs text-muted-foreground"
+							>
 								Pilih gambar di panel kanan
 							</div>
 						{/if}
@@ -832,15 +853,28 @@
 					</div>
 				</div>
 			{:else if stylePreset === 'circle'}
-				<div class={cn('group relative mx-auto max-w-xs overflow-hidden rounded-full bg-muted shadow-sm aspect-square', boxHoverClass)}>
+				<div
+					class={cn(
+						'group relative mx-auto aspect-square max-w-xs overflow-hidden rounded-full bg-muted shadow-sm',
+						boxHoverClass
+					)}
+				>
 					{#if imageUrl}
-						<img src={imageUrl} alt={title} class={cn('h-full w-full object-cover', imgHoverClass)} />
+						<img
+							src={imageUrl}
+							alt={title}
+							class={cn('h-full w-full object-cover', imgHoverClass)}
+						/>
 					{:else if editable}
-						<div class="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+						<div
+							class="flex h-full w-full items-center justify-center text-xs text-muted-foreground"
+						>
 							Pilih gambar
 						</div>
 					{/if}
-					<div class="absolute inset-0 flex flex-col items-center justify-center bg-black/45 p-5 text-center text-white">
+					<div
+						class="absolute inset-0 flex flex-col items-center justify-center bg-black/45 p-5 text-center text-white"
+					>
 						{#if title}
 							<h3 class="text-base font-bold tracking-wide uppercase">{title}</h3>
 						{/if}
@@ -867,9 +901,15 @@
 					style:aspect-ratio={ratio}
 				>
 					{#if imageUrl}
-						<img src={imageUrl} alt={title} class={cn('h-full w-full object-cover', imgHoverClass)} />
+						<img
+							src={imageUrl}
+							alt={title}
+							class={cn('h-full w-full object-cover', imgHoverClass)}
+						/>
 					{:else if editable}
-						<div class="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+						<div
+							class="flex h-full w-full items-center justify-center text-xs text-muted-foreground"
+						>
 							Pilih gambar di panel kanan
 						</div>
 					{/if}
@@ -903,11 +943,20 @@
 				</div>
 			{:else if stylePreset === 'badge' || stylePreset === 'label' || stylePreset === 'push'}
 				<div class={cn('group relative overflow-visible', boxHoverClass)}>
-					<div class="overflow-hidden rounded-xl border border-border bg-muted" style:aspect-ratio={ratio}>
+					<div
+						class="overflow-hidden rounded-xl border border-border bg-muted"
+						style:aspect-ratio={ratio}
+					>
 						{#if imageUrl}
-							<img src={imageUrl} alt={title} class={cn('h-full w-full object-cover', imgHoverClass)} />
+							<img
+								src={imageUrl}
+								alt={title}
+								class={cn('h-full w-full object-cover', imgHoverClass)}
+							/>
 						{:else if editable}
-							<div class="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+							<div
+								class="flex h-full w-full items-center justify-center text-xs text-muted-foreground"
+							>
 								Pilih gambar di panel kanan
 							</div>
 						{/if}
@@ -947,12 +996,23 @@
 					</div>
 				</div>
 			{:else}
-				<div class={cn('group overflow-hidden rounded-xl border border-border bg-card shadow-xs', boxHoverClass)}>
+				<div
+					class={cn(
+						'group overflow-hidden rounded-xl border border-border bg-card shadow-xs',
+						boxHoverClass
+					)}
+				>
 					<div class="overflow-hidden bg-muted" style:aspect-ratio={ratio}>
 						{#if imageUrl}
-							<img src={imageUrl} alt={title} class={cn('h-full w-full object-cover', imgHoverClass)} />
+							<img
+								src={imageUrl}
+								alt={title}
+								class={cn('h-full w-full object-cover', imgHoverClass)}
+							/>
 						{:else if editable}
-							<div class="flex h-full w-full items-center justify-center border-b border-dashed border-border text-xs text-muted-foreground">
+							<div
+								class="flex h-full w-full items-center justify-center border-b border-dashed border-border text-xs text-muted-foreground"
+							>
 								Pilih gambar di panel kanan
 							</div>
 						{/if}
@@ -1028,7 +1088,7 @@
 				<div class="flex items-center justify-between text-xs font-medium">
 					<span>{title}</span>
 					{#if showPct}
-						<span class="tabular-nums text-muted-foreground">{pct}%</span>
+						<span class="text-muted-foreground tabular-nums">{pct}%</span>
 					{/if}
 				</div>
 				<div class="h-2.5 w-full overflow-hidden rounded-full bg-muted">
@@ -1053,12 +1113,17 @@
 						>
 							<span>{item.title ?? ''}</span>
 							<ChevronDown
-								class={cn('size-4 shrink-0 text-muted-foreground transition-transform', isOpen && 'rotate-180')}
+								class={cn(
+									'size-4 shrink-0 text-muted-foreground transition-transform',
+									isOpen && 'rotate-180'
+								)}
 								aria-hidden="true"
 							/>
 						</button>
 						{#if isOpen}
-							<div class="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+							<div
+								class="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground"
+							>
 								{item.content ?? ''}
 							</div>
 						{/if}
@@ -1108,10 +1173,7 @@
 					Gallery kosong (tambahkan gambar di panel kanan)
 				</div>
 			{:else}
-				<div
-					class="grid gap-3"
-					style:grid-template-columns={`repeat(${cols}, minmax(0, 1fr))`}
-				>
+				<div class="grid gap-3" style:grid-template-columns={`repeat(${cols}, minmax(0, 1fr))`}>
 					{#each images as img, idx (idx)}
 						<div class="aspect-square overflow-hidden rounded-md border border-border bg-muted">
 							{#if img.url}
@@ -1212,13 +1274,17 @@
 							class="h-full w-full object-cover"
 						/>
 					{:else}
-						<div class="flex h-full w-full items-center justify-center bg-muted/80 text-xs text-muted-foreground">
+						<div
+							class="flex h-full w-full items-center justify-center bg-muted/80 text-xs text-muted-foreground"
+						>
 							Slide {safeIndex + 1} (belum ada gambar)
 						</div>
 					{/if}
 
 					{#if currentSlide.title || currentSlide.caption}
-						<div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/40 to-transparent p-5 text-white">
+						<div
+							class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/40 to-transparent p-5 text-white"
+						>
 							{#if currentSlide.title}
 								<h3 class="text-base font-semibold sm:text-lg">{currentSlide.title}</h3>
 							{/if}
@@ -1273,7 +1339,10 @@
 				</div>
 			{/if}
 		{:else if node.type === 'site_brand'}
-			{@const brandText = String(node.settings.brandText ?? '').trim() || page.data.settings?.siteName || 'KarsaBuilder'}
+			{@const brandText =
+				String(node.settings.brandText ?? '').trim() ||
+				page.data.settings?.siteName ||
+				'KarsaBuilder'}
 			{@const logoUrl = String(node.settings.logoUrl ?? '').trim()}
 			{@const tagline = String(node.settings.tagline ?? '').trim()}
 			{@const href = String(node.settings.href ?? '/').trim() || '/'}
@@ -1315,8 +1384,10 @@
 			{@const gap = String(node.settings.gap ?? '1.25rem')}
 			{@const showThemeToggle = Boolean(node.settings.showThemeToggle ?? false)}
 			{@const showMobileDrawer = Boolean(node.settings.showMobileDrawer ?? true)}
-			{@const showDrawerAccount = Boolean(node.settings.showDrawerAccount ?? (source === 'header'))}
-			{@const showDrawerThemeToggle = Boolean(node.settings.showDrawerThemeToggle ?? (source === 'header'))}
+			{@const showDrawerAccount = Boolean(node.settings.showDrawerAccount ?? source === 'header')}
+			{@const showDrawerThemeToggle = Boolean(
+				node.settings.showDrawerThemeToggle ?? source === 'header'
+			)}
 			{@const drawerPosition = String(node.settings.drawerPosition ?? 'right')}
 			{@const linkColor = String(node.settings.linkColor ?? '').trim()}
 			{@const isMobilePreview = editable && previewDevice === 'mobile'}
@@ -1361,11 +1432,11 @@
 							: 'flex',
 						justifyClass
 					)}
-					style:gap={gap}
+					style:gap
 				>
 					{#each navItems as item, idx (idx)}
 						<a
-							href={editable ? undefined : (item.href || '/')}
+							href={editable ? undefined : item.href || '/'}
 							onclick={(e) => {
 								if (editable) e.preventDefault();
 							}}
@@ -1384,7 +1455,12 @@
 				</nav>
 
 				{#if layout === 'horizontal' && showMobileDrawer}
-					<div class={cn('items-center justify-end gap-1.5', isMobilePreview ? 'flex' : 'flex sm:hidden')}>
+					<div
+						class={cn(
+							'items-center justify-end gap-1.5',
+							isMobilePreview ? 'flex' : 'flex sm:hidden'
+						)}
+					>
 						{#if showThemeToggle}
 							<ThemeToggle />
 						{/if}
@@ -1406,7 +1482,11 @@
 						</button>
 					</div>
 					{#if mobileNavOpen}
-						<div class="fixed inset-0 z-50 flex {drawerPosition === 'left' ? 'justify-start' : 'justify-end'}">
+						<div
+							class="fixed inset-0 z-50 flex {drawerPosition === 'left'
+								? 'justify-start'
+								: 'justify-end'}"
+						>
 							<button
 								type="button"
 								aria-label="Tutup drawer navigasi"
@@ -1414,7 +1494,10 @@
 								class="fixed inset-0 bg-black/45"
 							></button>
 							<div
-								class="relative z-10 flex h-full w-72 max-w-[82vw] flex-col border-border bg-background p-5 shadow-xl {drawerPosition === 'left' ? 'border-r' : 'border-l'}"
+								class="relative z-10 flex h-full w-72 max-w-[82vw] flex-col border-border bg-background p-5 shadow-xl {drawerPosition ===
+								'left'
+									? 'border-r'
+									: 'border-l'}"
 							>
 								<div class="flex items-center justify-between border-b border-border pb-3">
 									<span class="text-sm font-semibold text-foreground">
@@ -1432,7 +1515,7 @@
 								<div class="mt-4 flex flex-col gap-1">
 									{#each navItems as item, idx (idx)}
 										<a
-											href={editable ? undefined : (item.href || '/')}
+											href={editable ? undefined : item.href || '/'}
 											onclick={(e) => {
 												if (editable) e.preventDefault();
 												mobileNavOpen = false;
@@ -1474,7 +1557,9 @@
 											</Button>
 										{/if}
 										{#if showDrawerThemeToggle}
-											<div class="flex items-center justify-between rounded-md border border-border px-3 py-2">
+											<div
+												class="flex items-center justify-between rounded-md border border-border px-3 py-2"
+											>
 												<span class="text-sm font-medium text-foreground">Tema Tampilan</span>
 												<ThemeToggle />
 											</div>
@@ -1503,14 +1588,16 @@
 			</div>
 		{:else if node.type === 'account_menu'}
 			{@const userEmail = page.data.auth?.userEmail ?? null}
-			{@const hasAdminAccess = Array.isArray(page.data.auth?.permissions) && page.data.auth.permissions.length > 0}
+			{@const hasAdminAccess =
+				Array.isArray(page.data.auth?.permissions) && page.data.auth.permissions.length > 0}
 			{@const loginLabel = String(node.settings.loginLabel ?? 'Masuk')}
 			{@const loginHref = String(node.settings.loginHref ?? '/login')}
 			{@const dashboardLabel = String(node.settings.dashboardLabel ?? 'Dashboard')}
 			{@const dashboardHref = String(node.settings.dashboardHref ?? '/admin')}
 			{@const targetHref = !userEmail ? loginHref : hasAdminAccess ? dashboardHref : '/account'}
 			{@const targetLabel = !userEmail ? loginLabel : hasAdminAccess ? dashboardLabel : 'Akun Saya'}
-			{@const variant = (String(node.settings.variant ?? 'outline') as 'default' | 'outline' | 'ghost')}
+			{@const variant = String(node.settings.variant ?? 'outline') as
+				'default' | 'outline' | 'ghost'}
 			{@const showIcon = Boolean(node.settings.showIcon ?? true)}
 			<Button
 				href={editable ? undefined : targetHref}
@@ -1537,18 +1624,33 @@
 				onsubmit={(e) => {
 					if (editable) e.preventDefault();
 				}}
-				class="flex items-center gap-1 rounded-md border border-input bg-background px-2.5 py-1"
+				class={cn(
+					'flex items-center gap-1.5 rounded-md border border-input bg-background text-foreground shadow-xs',
+					boxWidth === '100%' ? 'py-1 pr-1 pl-3' : 'px-2.5 py-1'
+				)}
 				style:width={boxWidth}
 			>
-				<Search class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+				{#if boxWidth !== '100%'}
+					<Search class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+				{/if}
 				<input
 					type="search"
 					name={paramName}
 					{placeholder}
 					aria-label={placeholder}
 					disabled={editable}
-					class="w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+					class="h-7 w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
 				/>
+				{#if boxWidth === '100%'}
+					<button
+						type="submit"
+						aria-label="Cari"
+						disabled={editable}
+						class="inline-flex h-7 shrink-0 items-center justify-center rounded bg-primary px-3 text-primary-foreground transition-opacity hover:opacity-90"
+					>
+						<Search class="size-3.5" aria-hidden="true" />
+					</button>
+				{/if}
 			</form>
 		{:else if node.type === 'announcement_ticker'}
 			{@const items = Array.isArray(node.settings.items)
@@ -1625,7 +1727,8 @@
 			{@const label = String(node.settings.label ?? 'Keranjang')}
 			{@const showLabel = Boolean(node.settings.showLabel ?? false)}
 			{@const href = String(node.settings.href ?? '/cart')}
-			{@const variant = (String(node.settings.variant ?? 'outline') as 'default' | 'outline' | 'ghost')}
+			{@const variant = String(node.settings.variant ?? 'outline') as
+				'default' | 'outline' | 'ghost'}
 			<Button
 				href={editable ? undefined : href}
 				onclick={(e) => {
@@ -1650,17 +1753,21 @@
 			{@const period = String(node.settings.period ?? '/bulan')}
 			{@const badge = String(node.settings.badge ?? '')}
 			{@const featured = Boolean(node.settings.featured ?? false)}
-			{@const features = Array.isArray(node.settings.features) ? (node.settings.features as string[]) : []}
+			{@const features = Array.isArray(node.settings.features)
+				? (node.settings.features as string[])
+				: []}
 			{@const ctaLabel = String(node.settings.ctaLabel ?? 'Pilih Paket')}
 			{@const ctaHref = String(node.settings.ctaHref ?? '#')}
 			<div
 				class={cn(
 					'relative flex h-full flex-col rounded-xl border bg-card p-6 text-card-foreground shadow-sm transition-shadow',
-					featured ? 'border-primary ring-2 ring-primary/20 shadow-md' : 'border-border'
+					featured ? 'border-primary shadow-md ring-2 ring-primary/20' : 'border-border'
 				)}
 			>
 				{#if badge}
-					<span class="absolute -top-3 right-5 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">
+					<span
+						class="absolute -top-3 right-5 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground"
+					>
 						{badge}
 					</span>
 				{/if}
@@ -1761,14 +1868,18 @@
 							startInlineEdit(title);
 						}}
 						title={editable ? 'Klik 2x untuk edit teks langsung' : undefined}
-						class="text-xs font-semibold tracking-wider text-muted-foreground uppercase {editable ? 'cursor-text' : ''}"
+						class="text-xs font-semibold tracking-wider text-muted-foreground uppercase {editable
+							? 'cursor-text'
+							: ''}"
 						style={ttlStyle}
 					>
 						{title}
 					</p>
 				{/if}
 				{#if cd.expired}
-					<div class="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm font-medium text-muted-foreground">
+					<div
+						class="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm font-medium text-muted-foreground"
+					>
 						{expiredText}
 					</div>
 				{:else if styleVariant === 'text'}
@@ -1785,14 +1896,20 @@
 						)}
 						style={numStyle}
 					>
-						{#if showDays}{cd.days} hari · {/if}{padTwo(displayHours)} jam · {padTwo(cd.minutes)} menit{#if showSeconds} · {padTwo(cd.seconds)} detik{/if}
+						{#if showDays}{cd.days} hari ·
+						{/if}{padTwo(displayHours)} jam · {padTwo(cd.minutes)} menit{#if showSeconds}
+							· {padTwo(cd.seconds)} detik{/if}
 					</p>
 				{:else if styleVariant === 'inline'}
 					<div
 						class={cn(
 							'inline-flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-lg font-bold text-foreground',
 							fontClass,
-							align === 'left' ? 'justify-start' : align === 'right' ? 'justify-end' : 'justify-center'
+							align === 'left'
+								? 'justify-start'
+								: align === 'right'
+									? 'justify-end'
+									: 'justify-center'
 						)}
 						style={numStyle}
 					>
@@ -1812,7 +1929,11 @@
 					<div
 						class={cn(
 							'flex flex-wrap items-center gap-2.5',
-							align === 'left' ? 'justify-start' : align === 'right' ? 'justify-end' : 'justify-center'
+							align === 'left'
+								? 'justify-start'
+								: align === 'right'
+									? 'justify-end'
+									: 'justify-center'
 						)}
 					>
 						{#if showDays}
@@ -1834,12 +1955,18 @@
 								)}
 							>
 								<div
-									class={cn('font-bold leading-none', fontClass, size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-4xl' : 'text-2xl')}
+									class={cn(
+										'leading-none font-bold',
+										fontClass,
+										size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-4xl' : 'text-2xl'
+									)}
 									style={numStyle}
 								>
 									{cd.days}
 								</div>
-								<div class="mt-1 text-[10px] tracking-wider uppercase opacity-75" style={lblStyle}>Hari</div>
+								<div class="mt-1 text-[10px] tracking-wider uppercase opacity-75" style={lblStyle}>
+									Hari
+								</div>
 							</div>
 						{/if}
 						<div
@@ -1860,12 +1987,18 @@
 							)}
 						>
 							<div
-								class={cn('font-bold leading-none', fontClass, size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-4xl' : 'text-2xl')}
+								class={cn(
+									'leading-none font-bold',
+									fontClass,
+									size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-4xl' : 'text-2xl'
+								)}
 								style={numStyle}
 							>
 								{padTwo(displayHours)}
 							</div>
-							<div class="mt-1 text-[10px] tracking-wider uppercase opacity-75" style={lblStyle}>Jam</div>
+							<div class="mt-1 text-[10px] tracking-wider uppercase opacity-75" style={lblStyle}>
+								Jam
+							</div>
 						</div>
 						<div
 							class={cn(
@@ -1885,12 +2018,18 @@
 							)}
 						>
 							<div
-								class={cn('font-bold leading-none', fontClass, size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-4xl' : 'text-2xl')}
+								class={cn(
+									'leading-none font-bold',
+									fontClass,
+									size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-4xl' : 'text-2xl'
+								)}
 								style={numStyle}
 							>
 								{padTwo(cd.minutes)}
 							</div>
-							<div class="mt-1 text-[10px] tracking-wider uppercase opacity-75" style={lblStyle}>Menit</div>
+							<div class="mt-1 text-[10px] tracking-wider uppercase opacity-75" style={lblStyle}>
+								Menit
+							</div>
 						</div>
 						{#if showSeconds}
 							<div
@@ -1911,12 +2050,18 @@
 								)}
 							>
 								<div
-									class={cn('font-bold leading-none', fontClass, size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-4xl' : 'text-2xl')}
+									class={cn(
+										'leading-none font-bold',
+										fontClass,
+										size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-4xl' : 'text-2xl'
+									)}
 									style={numStyle}
 								>
 									{padTwo(cd.seconds)}
 								</div>
-								<div class="mt-1 text-[10px] tracking-wider uppercase opacity-75" style={lblStyle}>Detik</div>
+								<div class="mt-1 text-[10px] tracking-wider uppercase opacity-75" style={lblStyle}>
+									Detik
+								</div>
 							</div>
 						{/if}
 					</div>
@@ -1944,7 +2089,9 @@
 				{/if}
 				<div class="grid gap-3 sm:grid-cols-2">
 					<div class="space-y-1">
-						<label for="cf-name-{node.id}" class="block text-xs font-medium text-foreground">Nama Lengkap</label>
+						<label for="cf-name-{node.id}" class="block text-xs font-medium text-foreground">
+							Nama Lengkap
+						</label>
 						<input
 							id="cf-name-{node.id}"
 							type="text"
@@ -1955,7 +2102,9 @@
 						/>
 					</div>
 					<div class="space-y-1">
-						<label for="cf-email-{node.id}" class="block text-xs font-medium text-foreground">Email</label>
+						<label for="cf-email-{node.id}" class="block text-xs font-medium text-foreground">
+							Email
+						</label>
 						<input
 							id="cf-email-{node.id}"
 							type="email"
@@ -1969,7 +2118,9 @@
 					<div class="grid gap-3 sm:grid-cols-2">
 						{#if showPhone}
 							<div class="space-y-1">
-								<label for="cf-phone-{node.id}" class="block text-xs font-medium text-foreground">Nomor Telepon / WhatsApp</label>
+								<label for="cf-phone-{node.id}" class="block text-xs font-medium text-foreground">
+									Nomor Telepon / WhatsApp
+								</label>
 								<input
 									id="cf-phone-{node.id}"
 									type="tel"
@@ -1981,7 +2132,9 @@
 						{/if}
 						{#if showSubject}
 							<div class="space-y-1">
-								<label for="cf-subj-{node.id}" class="block text-xs font-medium text-foreground">Subjek</label>
+								<label for="cf-subj-{node.id}" class="block text-xs font-medium text-foreground">
+									Subjek
+								</label>
 								<input
 									id="cf-subj-{node.id}"
 									type="text"
@@ -1994,7 +2147,9 @@
 					</div>
 				{/if}
 				<div class="space-y-1">
-					<label for="cf-msg-{node.id}" class="block text-xs font-medium text-foreground">Pesan</label>
+					<label for="cf-msg-{node.id}" class="block text-xs font-medium text-foreground">
+						Pesan
+					</label>
 					<textarea
 						id="cf-msg-{node.id}"
 						rows={4}
@@ -2036,9 +2191,20 @@
 					layout === 'card' ? 'rounded-xl border border-border bg-card shadow-xs' : 'bg-transparent'
 				)}
 			>
-				<div class={cn('aspect-square w-full overflow-hidden bg-muted', layout === 'minimal' ? 'rounded-xl' : '')}>
+				<div
+					class={cn(
+						'aspect-square w-full overflow-hidden bg-muted',
+						layout === 'minimal' ? 'rounded-xl' : ''
+					)}
+				>
 					{#if imageUrl}
-						<img src={imageUrl} alt={name} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+						<img
+							src={imageUrl}
+							alt={name}
+							loading="lazy"
+							decoding="async"
+							class="h-full w-full object-cover"
+						/>
 					{:else}
 						<div class="flex h-full w-full items-center justify-center text-muted-foreground">
 							<User class="size-14 opacity-40" aria-hidden="true" />
@@ -2074,7 +2240,20 @@
 									onclick={(e) => editable && e.preventDefault()}
 									class="inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 								>
-									<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+									<svg
+										class="size-3.5"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path
+											d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
+										/><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" />
+									</svg>
 								</a>
 							{/if}
 							{#if instagramUrl}
@@ -2086,7 +2265,20 @@
 									onclick={(e) => editable && e.preventDefault()}
 									class="inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 								>
-									<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+									<svg
+										class="size-3.5"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path
+											d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+										/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+									</svg>
 								</a>
 							{/if}
 							{#if websiteUrl}
@@ -2113,7 +2305,8 @@
 			{@const ctaLabel = String(node.settings.ctaLabel ?? '')}
 			{@const ctaHref = String(node.settings.ctaHref ?? '')}
 			{@const backgroundImage = String(node.settings.backgroundImage ?? '')}
-			{@const isCtaMode = variant === 'cta_dark' || variant === 'cta_light' || variant === 'cta_image'}
+			{@const isCtaMode =
+				variant === 'cta_dark' || variant === 'cta_light' || variant === 'cta_image'}
 			{#if !messageDismissed || editable}
 				{#if isCtaMode}
 					<div
@@ -2137,7 +2330,12 @@
 								<p class="text-base font-bold tracking-wide uppercase sm:text-lg">{title}</p>
 							{/if}
 							{#if message}
-								<p class={cn('text-sm leading-relaxed', variant === 'cta_light' ? 'text-muted-foreground' : 'text-white/90')}>
+								<p
+									class={cn(
+										'text-sm leading-relaxed',
+										variant === 'cta_light' ? 'text-muted-foreground' : 'text-white/90'
+									)}
+								>
 									{message}
 								</p>
 							{/if}
@@ -2187,9 +2385,15 @@
 					>
 						<div class="flex items-start gap-3">
 							{#if variant === 'success'}
-								<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+								<CheckCircle2
+									class="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+									aria-hidden="true"
+								/>
 							{:else if variant === 'warning'}
-								<AlertTriangle class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+								<AlertTriangle
+									class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+									aria-hidden="true"
+								/>
 							{:else if variant === 'danger'}
 								<AlertCircle class="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
 							{:else}
@@ -2242,11 +2446,16 @@
 			<div
 				class={cn(
 					'flex flex-wrap items-center gap-2',
-					align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start'
+					align === 'center'
+						? 'justify-center'
+						: align === 'right'
+							? 'justify-end'
+							: 'justify-start'
 				)}
 			>
 				{#each items as item, idx (idx)}
-					{@const targetUrl = mode === 'share' ? buildShareHref(item.platform, item.url) : item.url || '#'}
+					{@const targetUrl =
+						mode === 'share' ? buildShareHref(item.platform, item.url) : item.url || '#'}
 					<a
 						href={editable ? undefined : targetUrl}
 						target={editable ? undefined : '_blank'}
@@ -2265,11 +2474,50 @@
 						)}
 					>
 						{#if item.platform === 'instagram'}
-							<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+							<svg
+								class="size-4"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path
+									d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+								/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+							</svg>
 						{:else if item.platform === 'youtube'}
-							<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3v6Z"/></svg>
+							<svg
+								class="size-4"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path
+									d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"
+								/><path d="m10 15 5-3-5-3v6Z" />
+							</svg>
 						{:else if item.platform === 'linkedin'}
-							<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+							<svg
+								class="size-4"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path
+									d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
+								/><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" />
+							</svg>
 						{:else if item.platform === 'whatsapp'}
 							<MessageCircle class="size-4" aria-hidden="true" />
 						{:else if item.platform === 'website'}
@@ -2322,7 +2570,9 @@
 					</div>
 				{/if}
 				{#if caption}
-					<figcaption class="border-t border-border px-4 py-2 text-xs text-muted-foreground">{caption}</figcaption>
+					<figcaption class="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+						{caption}
+					</figcaption>
 				{/if}
 			</figure>
 		{:else if node.type === 'banner_grid'}
@@ -2346,7 +2596,7 @@
 				: []}
 			<div
 				class={cn(
-					'grid grid-cols-1 grid-flow-dense',
+					'grid grid-flow-dense grid-cols-1',
 					columns === 2
 						? 'md:grid-cols-2'
 						: columns === 4
@@ -2406,9 +2656,11 @@
 						}}
 						class={cn(
 							'group relative flex flex-col overflow-hidden border border-border bg-muted p-5 shadow-xs transition-all',
-							editable ? 'cursor-grab active:cursor-grabbing hover:ring-2 hover:ring-primary/60' : '',
+							editable
+								? 'cursor-grab hover:ring-2 hover:ring-primary/60 active:cursor-grabbing'
+								: '',
 							editable && dragOverBannerIdx === idx && draggingBannerIdx !== idx
-								? 'ring-2 ring-primary scale-[0.99]'
+								? 'scale-[0.99] ring-2 ring-primary'
 								: '',
 							editable && draggingBannerIdx === idx ? 'opacity-60' : '',
 							rounded === 'none' ? 'rounded-none' : rounded === 'sm' ? 'rounded-md' : 'rounded-xl',
@@ -2486,9 +2738,11 @@
 									{item.badge}
 								</span>
 							{/if}
-							<h3 class="text-lg font-bold leading-snug">{item.title}</h3>
+							<h3 class="text-lg leading-snug font-bold">{item.title}</h3>
 							{#if item.subtitle}
-								<p class={cn('text-xs', overlay === 'light' ? 'text-neutral-700' : 'text-white/85')}>
+								<p
+									class={cn('text-xs', overlay === 'light' ? 'text-neutral-700' : 'text-white/85')}
+								>
 									{item.subtitle}
 								</p>
 							{/if}
@@ -2525,15 +2779,25 @@
 				style={ratio === 'auto' ? '' : `aspect-ratio: ${ratio};`}
 			>
 				{#if thumb || full}
-					<img src={thumb || full} {alt} loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+					<img
+						src={thumb || full}
+						{alt}
+						loading="lazy"
+						decoding="async"
+						class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+					/>
 				{:else}
 					<div class="flex h-48 items-center justify-center text-xs text-muted-foreground">
 						Pilih gambar untuk Lightbox
 					</div>
 				{/if}
-				<div class="absolute inset-0 flex items-end justify-between bg-linear-to-t from-black/60 via-transparent to-transparent p-3 opacity-90">
+				<div
+					class="absolute inset-0 flex items-end justify-between bg-linear-to-t from-black/60 via-transparent to-transparent p-3 opacity-90"
+				>
 					<span class="text-xs font-medium text-white">{title || alt}</span>
-					<span class="inline-flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xs">
+					<span
+						class="inline-flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xs"
+					>
 						<Maximize2 class="size-4" aria-hidden="true" />
 					</span>
 				</div>
@@ -2549,7 +2813,11 @@
 						if (e.key === 'Escape') lightboxOpen = false;
 					}}
 				>
-					<div class="relative max-h-[90vh] max-w-4xl" onclick={(e) => e.stopPropagation()} role="presentation">
+					<div
+						class="relative max-h-[90vh] max-w-4xl"
+						onclick={(e) => e.stopPropagation()}
+						role="presentation"
+					>
 						<button
 							type="button"
 							aria-label="Tutup lightbox"
@@ -2558,7 +2826,11 @@
 						>
 							<X class="size-5" aria-hidden="true" />
 						</button>
-						<img src={full} {alt} class="max-h-[82vh] w-auto rounded-lg object-contain shadow-2xl" />
+						<img
+							src={full}
+							{alt}
+							class="max-h-[82vh] w-auto rounded-lg object-contain shadow-2xl"
+						/>
 						{#if caption}
 							<p class="mt-2 text-center text-xs text-white/85">{caption}</p>
 						{/if}
@@ -2585,7 +2857,11 @@
 					}}
 					class={cn(
 						'inline-flex items-center gap-3 rounded-full font-medium transition-all',
-						size === 'sm' ? 'px-3.5 py-2 text-xs' : size === 'lg' ? 'px-6 py-3.5 text-base' : 'px-5 py-2.5 text-sm',
+						size === 'sm'
+							? 'px-3.5 py-2 text-xs'
+							: size === 'lg'
+								? 'px-6 py-3.5 text-base'
+								: 'px-5 py-2.5 text-sm',
 						buttonStyle === 'outline'
 							? 'border border-primary text-primary hover:bg-primary/10'
 							: 'bg-primary text-primary-foreground shadow-sm hover:opacity-90'
@@ -2614,7 +2890,11 @@
 						if (e.key === 'Escape') videoModalOpen = false;
 					}}
 				>
-					<div class="relative w-full max-w-3xl" onclick={(e) => e.stopPropagation()} role="presentation">
+					<div
+						class="relative w-full max-w-3xl"
+						onclick={(e) => e.stopPropagation()}
+						role="presentation"
+					>
 						<button
 							type="button"
 							aria-label="Tutup video"
@@ -2699,9 +2979,16 @@
 					</div>
 				{/if}
 				{#each spots as spot, idx (idx)}
-					{@const isDraggingThis = editable && draggingHotspotIndex === idx && draggingHotspotPos !== null}
-					{@const posX = isDraggingThis && draggingHotspotPos ? draggingHotspotPos.x : Math.min(98, Math.max(2, Number(spot.x ?? 50)))}
-					{@const posY = isDraggingThis && draggingHotspotPos ? draggingHotspotPos.y : Math.min(98, Math.max(2, Number(spot.y ?? 50)))}
+					{@const isDraggingThis =
+						editable && draggingHotspotIndex === idx && draggingHotspotPos !== null}
+					{@const posX =
+						isDraggingThis && draggingHotspotPos
+							? draggingHotspotPos.x
+							: Math.min(98, Math.max(2, Number(spot.x ?? 50)))}
+					{@const posY =
+						isDraggingThis && draggingHotspotPos
+							? draggingHotspotPos.y
+							: Math.min(98, Math.max(2, Number(spot.y ?? 50)))}
 					<div
 						class="absolute -translate-x-1/2 -translate-y-1/2"
 						style={`left: ${posX}%; top: ${posY}%;`}
@@ -2719,16 +3006,18 @@
 							}}
 							class={cn(
 								'flex size-7 items-center justify-center rounded-full border-2 border-white text-xs font-bold shadow-md transition-transform hover:scale-110',
-								editable ? 'cursor-grab active:cursor-grabbing touch-none' : '',
+								editable ? 'cursor-grab touch-none active:cursor-grabbing' : '',
 								activeHotspotIndex === idx || isDraggingThis
-									? 'bg-primary text-primary-foreground scale-110'
+									? 'scale-110 bg-primary text-primary-foreground'
 									: 'bg-black/75 text-white'
 							)}
 						>
 							{idx + 1}
 						</button>
 						{#if isDraggingThis}
-							<span class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/85 px-1.5 py-0.5 font-mono text-[10px] text-white shadow">
+							<span
+								class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded bg-black/85 px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-white shadow"
+							>
 								{posX}%, {posY}%
 							</span>
 						{/if}
@@ -2746,7 +3035,9 @@
 									{/if}
 								</div>
 								{#if spot.description}
-									<p class="mt-1 text-[11px] leading-relaxed text-muted-foreground">{spot.description}</p>
+									<p class="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+										{spot.description}
+									</p>
 								{/if}
 								{#if spot.href}
 									<a
