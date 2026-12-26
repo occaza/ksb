@@ -1653,7 +1653,7 @@
 						type="submit"
 						aria-label="Cari"
 						disabled={editable}
-						class="inline-flex h-7 shrink-0 items-center justify-center rounded bg-[#ee4d2d] px-3 text-white transition-opacity hover:opacity-90"
+						class="inline-flex h-7 shrink-0 items-center justify-center rounded bg-neutral-900 px-3 text-white transition-opacity hover:opacity-90"
 					>
 						<Search class="size-3.5" aria-hidden="true" />
 					</button>
