@@ -4,7 +4,14 @@ import { getPublishedPageBySlug } from '#lib/server/content-store.js';
 import { sanitizeBlogHtml } from '#lib/server/sanitize.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, parent }) => {
+export const load: PageServerLoad = async ({ locals, parent, request, setHeaders }) => {
+	const hasAuthCookie = request.headers.get('cookie')?.includes('sb-') ?? false;
+	if (!hasAuthCookie) {
+		setHeaders({
+			'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300'
+		});
+	}
+
 	const { settings, moduleStates } = await parent();
 	const blogEnabled = moduleStates?.blog ?? true;
 	const contentEnabled = moduleStates?.content ?? true;

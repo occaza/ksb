@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { buildTreeResponsiveCss } from '#lib/builder/styles.js';
+	import { buildTreeResponsiveCss, extractFirstLcpImageUrl } from '#lib/builder/styles.js';
 	import BuilderNodeRenderer from '#lib/components/builder/BuilderNodeRenderer.svelte';
 	import type { PageProps } from './$types';
 
@@ -12,6 +12,9 @@
 	);
 	let responsiveCss = $derived(
 		data.builderTree?.length ? buildTreeResponsiveCss(data.builderTree) : ''
+	);
+	let lcpImageUrl = $derived(
+		data.builderTree?.length ? extractFirstLcpImageUrl(data.builderTree) : null
 	);
 
 	function formatShortDate(iso: string | null): string {
@@ -30,6 +33,9 @@
 
 <svelte:head>
 	<title>{siteName} | {siteTagline}</title>
+	{#if lcpImageUrl}
+		<link rel="preload" as="image" href={lcpImageUrl} fetchpriority="high" />
+	{/if}
 	{#if responsiveCss}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		{@html `<style>${responsiveCss}</style>`}

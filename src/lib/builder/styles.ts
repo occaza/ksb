@@ -192,3 +192,40 @@ export function buildTreeResponsiveCss(tree: BuilderNode[]): string {
 	}
 	return chunks.join('\n');
 }
+
+function isValidPreloadUrl(raw: unknown): string | null {
+	if (typeof raw !== 'string') return null;
+	const clean = safeCssValue(raw);
+	if (!clean) return null;
+	if (clean.startsWith('/') || /^https?:\/\//i.test(clean)) {
+		return clean;
+	}
+	return null;
+}
+
+export function extractFirstLcpImageUrl(nodes: BuilderNode[]): string | null {
+	for (const node of nodes) {
+		if (node.hidden || node.responsive?.hideOnDesktop) continue;
+
+		const bg = isValidPreloadUrl(node.styles?.backgroundImage);
+		if (bg) return bg;
+
+		if (node.type === 'hero') {
+			const heroBg = isValidPreloadUrl(node.settings?.backgroundImage);
+			if (heroBg) return heroBg;
+		} else if (node.type === 'image') {
+			const imgSrc = isValidPreloadUrl(node.settings?.src);
+			if (imgSrc) return imgSrc;
+		} else if (node.type === 'slider' && Array.isArray(node.settings?.slides)) {
+			const firstSlide = node.settings.slides[0] as { imageUrl?: unknown } | undefined;
+			const slideImg = isValidPreloadUrl(firstSlide?.imageUrl);
+			if (slideImg) return slideImg;
+		}
+
+		if (node.children.length > 0) {
+			const childImg = extractFirstLcpImageUrl(node.children);
+			if (childImg) return childImg;
+		}
+	}
+	return null;
+}
