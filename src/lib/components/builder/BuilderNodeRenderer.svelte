@@ -1348,7 +1348,7 @@
 			{@const href = String(node.settings.href ?? '/').trim() || '/'}
 			{@const logoHeight = String(node.settings.logoHeight ?? '28px').trim() || '28px'}
 			{@const brandFontSize = String(node.settings.fontSize ?? node.styles?.fontSize ?? '').trim()}
-			{@const textColor = String(node.settings.textColor ?? '').trim()}
+			{@const textColor = String(node.settings.textColor ?? node.styles?.color ?? '').trim()}
 			<a
 				href={editable ? undefined : href}
 				onclick={(e) => {
@@ -1426,7 +1426,7 @@
 						'items-center',
 						layout === 'vertical' ? 'flex-col items-start' : 'flex-row flex-wrap',
 						layout === 'horizontal' && showMobileDrawer
-							? isMobilePreview
+							? isMobilePreview || isHiddenOnDevice
 								? 'hidden'
 								: 'hidden sm:flex'
 							: 'flex',
@@ -1625,8 +1625,10 @@
 					if (editable) e.preventDefault();
 				}}
 				class={cn(
-					'flex items-center gap-1.5 rounded-md border border-input bg-background text-foreground shadow-xs',
-					boxWidth === '100%' ? 'py-1 pr-1 pl-3' : 'px-2.5 py-1'
+					'flex items-center gap-1.5 rounded-md border shadow-xs',
+					boxWidth === '100%'
+						? 'border-transparent bg-white py-1 pr-1 pl-3 text-neutral-900'
+						: 'border-input bg-background px-2.5 py-1 text-foreground'
 				)}
 				style:width={boxWidth}
 			>
@@ -1639,14 +1641,19 @@
 					{placeholder}
 					aria-label={placeholder}
 					disabled={editable}
-					class="h-7 w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+					class={cn(
+						'h-7 w-full bg-transparent text-xs focus:outline-none',
+						boxWidth === '100%'
+							? 'text-neutral-900 placeholder:text-neutral-500'
+							: 'text-foreground placeholder:text-muted-foreground'
+					)}
 				/>
 				{#if boxWidth === '100%'}
 					<button
 						type="submit"
 						aria-label="Cari"
 						disabled={editable}
-						class="inline-flex h-7 shrink-0 items-center justify-center rounded bg-primary px-3 text-primary-foreground transition-opacity hover:opacity-90"
+						class="inline-flex h-7 shrink-0 items-center justify-center rounded bg-[#ee4d2d] px-3 text-white transition-opacity hover:opacity-90"
 					>
 						<Search class="size-3.5" aria-hidden="true" />
 					</button>
