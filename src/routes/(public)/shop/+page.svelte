@@ -86,55 +86,11 @@
 	<title>Toko | {data.storeSettings.storeName}</title>
 </svelte:head>
 
-<section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-	<header class="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-		<div class="space-y-1">
-			<h1 class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-				{data.storeSettings.storeName}
-			</h1>
-			<p class="text-sm text-muted-foreground">
-				Menampilkan {data.products.length} dari {data.totalPublished} produk
-				{#if data.filters.category !== 'all'}
-					<span> · {data.filters.category}</span>
-				{/if}
-			</p>
-		</div>
-
-		<div class="flex flex-wrap items-center gap-2">
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				class="lg:hidden"
-				onclick={() => (mobileFilterOpen = true)}
-			>
-				<SlidersHorizontal class="size-4" aria-hidden="true" />
-				<span>Filter</span>
-				{#if activeFilterCount > 0}
-					<span class="rounded-full bg-primary px-1.5 py-0.5 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums">
-						{activeFilterCount}
-					</span>
-				{/if}
-			</Button>
-
-			<Button variant="ghost" size="sm" href="/shop/order" class="text-xs text-muted-foreground">
-				Cek Pesanan
-			</Button>
-
-			<Button variant="outline" size="sm" href="/cart" class="relative">
-				<ShoppingCart class="size-4" aria-hidden="true" />
-				<span>Keranjang</span>
-				{#if cartStore.count > 0}
-					<span class="ml-0.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums">
-						{cartStore.count}
-					</span>
-				{/if}
-			</Button>
-		</div>
-	</header>
+<section class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+	<h1 class="sr-only">Katalog {data.storeSettings.storeName}</h1>
 
 	<!-- 2-Column Shop Layout: Sidebar Filter Modular + Grid Produk 4 Kolom -->
-	<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
+	<div class="grid grid-cols-1 gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
 		<aside
 			aria-label="Filter dan konfigurasi katalog"
 			class="hidden rounded-xl border border-border bg-card p-4 lg:sticky lg:top-20 lg:block lg:self-start"
@@ -150,48 +106,71 @@
 		</aside>
 
 		<div class="min-w-0">
-			<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-				<form
-					onsubmit={(e) => {
-						e.preventDefault();
-						submitSearch();
-					}}
-					class="relative flex-1 sm:max-w-xs"
-				>
-					<Search
-						class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
-						aria-hidden="true"
-					/>
-					<Input
-						type="search"
-						bind:value={searchDraft}
-						placeholder="Cari produk..."
-						aria-label="Cari produk"
-						class="h-9 w-full pl-8.5 text-xs"
-					/>
-				</form>
+			<div class="mb-4 flex flex-wrap items-center justify-between gap-2.5">
+				<div class="flex min-w-0 flex-1 items-center gap-3">
+					<form
+						onsubmit={(e) => {
+							e.preventDefault();
+							submitSearch();
+						}}
+						class="relative w-full sm:max-w-xs"
+					>
+						<Search
+							class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
+							aria-hidden="true"
+						/>
+						<Input
+							type="search"
+							bind:value={searchDraft}
+							placeholder="Cari produk..."
+							aria-label="Cari produk"
+							class="h-9 w-full pl-8.5 text-xs"
+						/>
+					</form>
+					<span class="hidden shrink-0 text-xs text-muted-foreground sm:inline tabular-nums">
+						{data.products.length} dari {data.totalPublished} produk
+					</span>
+				</div>
 
-				<div class="flex items-center gap-1 rounded-md border border-border bg-card p-0.5">
-					<button
+				<div class="flex items-center gap-2">
+					<Button
 						type="button"
-						aria-label="Tampilan Grid"
-						onclick={() => (viewMode = 'grid')}
-						class="rounded p-1.5 transition-colors {viewMode === 'grid'
-							? 'bg-muted text-foreground'
-							: 'text-muted-foreground hover:text-foreground'}"
+						variant="outline"
+						size="sm"
+						class="h-9 lg:hidden"
+						onclick={() => (mobileFilterOpen = true)}
 					>
-						<LayoutGrid class="size-3.5" aria-hidden="true" />
-					</button>
-					<button
-						type="button"
-						aria-label="Tampilan Daftar"
-						onclick={() => (viewMode = 'list')}
-						class="rounded p-1.5 transition-colors {viewMode === 'list'
-							? 'bg-muted text-foreground'
-							: 'text-muted-foreground hover:text-foreground'}"
-					>
-						<List class="size-3.5" aria-hidden="true" />
-					</button>
+						<SlidersHorizontal class="size-3.5" aria-hidden="true" />
+						<span>Filter</span>
+						{#if activeFilterCount > 0}
+							<span class="rounded-full bg-primary px-1.5 py-0.5 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums">
+								{activeFilterCount}
+							</span>
+						{/if}
+					</Button>
+
+					<div class="flex items-center gap-1 rounded-md border border-border bg-card p-0.5">
+						<button
+							type="button"
+							aria-label="Tampilan Grid"
+							onclick={() => (viewMode = 'grid')}
+							class="rounded p-1.5 transition-colors {viewMode === 'grid'
+								? 'bg-muted text-foreground'
+								: 'text-muted-foreground hover:text-foreground'}"
+						>
+							<LayoutGrid class="size-3.5" aria-hidden="true" />
+						</button>
+						<button
+							type="button"
+							aria-label="Tampilan Daftar"
+							onclick={() => (viewMode = 'list')}
+							class="rounded p-1.5 transition-colors {viewMode === 'list'
+								? 'bg-muted text-foreground'
+								: 'text-muted-foreground hover:text-foreground'}"
+						>
+							<List class="size-3.5" aria-hidden="true" />
+						</button>
+					</div>
 				</div>
 			</div>
 
