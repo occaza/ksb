@@ -14,11 +14,11 @@ export function isTurnstileConfigured(): boolean {
 }
 
 /**
- * Verifies a Cloudflare Turnstile token from form submission.
+ * Verifies a Cloudflare Turnstile token string.
  * Returns `{ ok: true }` automatically when Turnstile env keys are not configured.
  */
-export async function verifyTurnstileFormData(
-	formData: FormData,
+export async function verifyTurnstileToken(
+	tokenRaw: string,
 	request?: Request
 ): Promise<TurnstileVerifyResult> {
 	if (!isTurnstileConfigured()) {
@@ -26,7 +26,7 @@ export async function verifyTurnstileFormData(
 	}
 
 	const secret = readServerEnv('TURNSTILE_SECRET_KEY');
-	const token = String(formData.get('cf-turnstile-response') ?? '').trim();
+	const token = String(tokenRaw ?? '').trim();
 	if (!token) {
 		return {
 			ok: false,
@@ -72,4 +72,14 @@ export async function verifyTurnstileFormData(
 			error: 'Gagal menghubungi layanan verifikasi keamanan. Silakan coba lagi.'
 		};
 	}
+}
+
+/**
+ * Verifies a Cloudflare Turnstile token from FormData.
+ */
+export async function verifyTurnstileFormData(
+	formData: FormData,
+	request?: Request
+): Promise<TurnstileVerifyResult> {
+	return verifyTurnstileToken(String(formData.get('cf-turnstile-response') ?? ''), request);
 }

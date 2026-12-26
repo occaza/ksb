@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import { formSubmissionInputSchema } from '#lib/schemas/forms.js';
 import { insertFormSubmission } from '#lib/server/form-store.js';
 import { notifyFormSubmitted } from '#lib/server/notify.js';
+import { verifyTurnstileToken } from '#lib/server/turnstile.js';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -20,7 +21,14 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		);
 	}
 
-	const { formId, formTitle, pagePath, entries, notifyEmail, notifyTelegram } = parsed.data;
+	const { formId, formTitle, pagePath, entries, notifyEmail, notifyTelegram, turnstileToken } =
+		parsed.data;
+
+	const turnstile = await verifyTurnstileToken(turnstileToken, request);
+	if (!turnstile.ok) {
+		return json({ error: turnstile.error ?? 'Verifikasi keamanan gagal.' }, { status: 400 });
+	}
+
 	const saved = await insertFormSubmission(locals.supabase, {
 		formId,
 		formTitle,

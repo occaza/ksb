@@ -37,6 +37,7 @@
 	} from '#lib/builder/styles.js';
 	import type { BuilderNode } from '#lib/builder/types.js';
 	import ThemeToggle from '#lib/components/shared/theme-toggle.svelte';
+	import Turnstile from '#lib/components/shared/Turnstile.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { cn } from '#lib/utils.js';
 	import BuilderNodeRenderer from './BuilderNodeRenderer.svelte';
@@ -105,6 +106,7 @@
 	let formValues = $state<Record<string, string | boolean>>({});
 	let formStatus = $state<'idle' | 'submitting' | 'success' | 'error'>('idle');
 	let formFeedback = $state('');
+	let formTurnstileReset = $state(0);
 	let copiedShareUrl = $state(false);
 
 	let rootNodeEl = $state<HTMLDivElement | null>(null);
@@ -342,6 +344,10 @@
 		const formTitle = String(node.settings.title ?? 'Formulir').trim() || 'Formulir';
 		const saveToDb = mode === 'database' || Boolean(node.settings.saveToDatabase ?? false);
 		const lines = entries.filter((it) => it.value).map((it) => `${it.label}: ${it.value}`);
+		const formEl = e.currentTarget as HTMLFormElement | null;
+		const turnstileToken = formEl
+			? String(new FormData(formEl).get('cf-turnstile-response') ?? '').trim()
+			: '';
 
 		if (saveToDb) {
 			formStatus = 'submitting';
@@ -356,12 +362,14 @@
 						pagePath: page.url.pathname,
 						notifyEmail: Boolean(node.settings.notifyEmail ?? true),
 						notifyTelegram: Boolean(node.settings.notifyTelegram ?? true),
+						turnstileToken,
 						entries
 					})
 				});
 				const payload = (await res.json().catch(() => ({}))) as { error?: string };
 				if (!res.ok) throw new Error(payload.error ?? 'Gagal menyimpan formulir.');
 			} catch (err) {
+				formTurnstileReset += 1;
 				if (mode === 'database') {
 					formStatus = 'error';
 					formFeedback = err instanceof Error ? err.message : 'Terjadi kesalahan saat mengirim formulir.';
@@ -374,6 +382,7 @@
 			formStatus = 'success';
 			formFeedback = String(node.settings.successMessage ?? 'Terima kasih, formulir Anda telah terkirim.');
 			formValues = {};
+			formTurnstileReset += 1;
 			return;
 		}
 
@@ -2226,6 +2235,9 @@
 						</div>
 					{/each}
 				</div>
+				{#if !editable && page.data.turnstileSiteKey}
+					<Turnstile siteKey={page.data.turnstileSiteKey} resetKey={formTurnstileReset} />
+				{/if}
 				{#if formFeedback}
 					<div
 						class={cn(

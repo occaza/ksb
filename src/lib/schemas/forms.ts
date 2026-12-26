@@ -82,6 +82,7 @@ export const formSubmissionInputSchema = z.object({
 	pagePath: z.string().trim().max(300).default('/'),
 	notifyEmail: z.boolean().default(true),
 	notifyTelegram: z.boolean().default(true),
+	turnstileToken: z.string().max(4000).optional().default(''),
 	entries: z
 		.array(
 			z.object({
