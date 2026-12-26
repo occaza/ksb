@@ -180,3 +180,53 @@ export async function notifyOrderStatusUpdated(
 		html
 	});
 }
+
+export async function notifyFormSubmitted(params: {
+	formTitle: string;
+	pagePath: string;
+	entries: Array<{ label: string; value: string }>;
+	notifyEmail?: boolean;
+	notifyTelegram?: boolean;
+}): Promise<void> {
+	const ownerEmail = (env.OWNER_NOTIFICATION_EMAIL ?? '').trim();
+	const baseUrl = getBaseUrl();
+	const inboxUrl = `${baseUrl}/admin/forms`;
+
+	const rowsHtml = params.entries
+		.map(
+			(e) =>
+				`<tr><td style="padding:6px 10px;border:1px solid #e5e7eb;font-weight:600;vertical-align:top;">${escapeHtml(e.label)}</td><td style="padding:6px 10px;border:1px solid #e5e7eb;">${escapeHtml(e.value || '-')}</td></tr>`
+		)
+		.join('');
+
+	const emailHtml = `
+		<div style="font-family: sans-serif; line-height: 1.6; color: #111;">
+			<h2>Isian Formulir Baru: ${escapeHtml(params.formTitle)}</h2>
+			<p style="color:#555;font-size:13px;">Halaman: <code>${escapeHtml(params.pagePath)}</code></p>
+			<table style="border-collapse:collapse;width:100%;max-width:600px;font-size:14px;">
+				<tbody>${rowsHtml}</tbody>
+			</table>
+			<p style="margin-top:16px;"><a href="${escapeHtml(inboxUrl)}">Buka Kotak Masuk Formulir di Admin</a></p>
+		</div>
+	`;
+
+	const tgLines = [
+		`<b>[Form Baru] ${escapeHtml(params.formTitle)}</b>`,
+		`Halaman: <code>${escapeHtml(params.pagePath)}</code>`,
+		'',
+		...params.entries.map((e) => `• <b>${escapeHtml(e.label)}:</b> ${escapeHtml(e.value || '-')}`),
+		'',
+		`Admin: ${escapeHtml(inboxUrl)}`
+	].join('\n');
+
+	await Promise.all([
+		params.notifyEmail !== false && ownerEmail
+			? sendResendEmail({
+					to: ownerEmail,
+					subject: `[Form Masuk] ${params.formTitle}`,
+					html: emailHtml
+				})
+			: Promise.resolve(false),
+		params.notifyTelegram !== false ? sendTelegramMessage(tgLines) : Promise.resolve(false)
+	]);
+}

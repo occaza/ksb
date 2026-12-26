@@ -1,6 +1,23 @@
 import { z } from 'zod';
 import type { BuilderNode, NodeStyleConfig } from '#lib/builder/types.js';
 
+const contactFormFieldSchema = z.object({
+	id: z.string().trim().min(1).max(60),
+	label: z.string().trim().min(1).max(120),
+	type: z.enum(['text', 'email', 'tel', 'number', 'textarea', 'select', 'checkbox']).default('text'),
+	placeholder: z.string().max(160).default(''),
+	required: z.boolean().default(false),
+	width: z.enum(['full', 'half']).default('full'),
+	options: z.string().max(600).default('')
+});
+
+const DEFAULT_CONTACT_FORM_FIELDS = [
+	{ id: 'nama', label: 'Nama Lengkap', type: 'text' as const, placeholder: 'Nama Anda', required: true, width: 'half' as const, options: '' },
+	{ id: 'email', label: 'Email', type: 'email' as const, placeholder: 'nama@email.com', required: false, width: 'half' as const, options: '' },
+	{ id: 'telepon', label: 'Nomor Telepon / WhatsApp', type: 'tel' as const, placeholder: '08123456789', required: false, width: 'full' as const, options: '' },
+	{ id: 'pesan', label: 'Pesan', type: 'textarea' as const, placeholder: 'Tuliskan kebutuhan atau pertanyaan Anda...', required: true, width: 'full' as const, options: '' }
+];
+
 function createNodeId(prefix = 'node'): string {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
@@ -872,13 +889,17 @@ registerWidget({
 		title: 'Hubungi Kami',
 		description: 'Isi formulir singkat di bawah ini, tim kami akan segera merespons.',
 		submitLabel: 'Kirim Pesan',
-		actionMode: 'whatsapp',
+		actionMode: 'database',
+		saveToDatabase: true,
+		notifyEmail: true,
+		notifyTelegram: true,
 		whatsappNumber: '6281234567890',
 		emailTarget: 'halo@domainanda.com',
 		customEndpoint: '',
 		showPhone: true,
 		showSubject: false,
-		successMessage: 'Terima kasih, pesan Anda siap dikirim.'
+		fields: DEFAULT_CONTACT_FORM_FIELDS,
+		successMessage: 'Terima kasih, pesan Anda telah terkirim.'
 	},
 	defaultStyles: {
 		width: '100%'
@@ -887,12 +908,16 @@ registerWidget({
 		title: z.string().max(120).default('Hubungi Kami'),
 		description: z.string().max(260).default(''),
 		submitLabel: z.string().max(60).default('Kirim Pesan'),
-		actionMode: z.enum(['whatsapp', 'mailto', 'custom']).default('whatsapp'),
+		actionMode: z.enum(['database', 'whatsapp', 'mailto', 'custom']).default('database'),
+		saveToDatabase: z.boolean().default(true),
+		notifyEmail: z.boolean().default(true),
+		notifyTelegram: z.boolean().default(true),
 		whatsappNumber: z.string().max(30).default(''),
 		emailTarget: z.string().max(120).default(''),
 		customEndpoint: z.string().max(300).default(''),
 		showPhone: z.boolean().default(true),
 		showSubject: z.boolean().default(false),
+		fields: z.array(contactFormFieldSchema).max(30).optional(),
 		successMessage: z.string().max(200).default('Terima kasih, pesan Anda telah terkirim.')
 	})
 });

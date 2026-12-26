@@ -102,11 +102,7 @@
 	let hotspotDidMove = $state(false);
 	let draggingBannerIdx = $state<number | null>(null);
 	let dragOverBannerIdx = $state<number | null>(null);
-	let formName = $state('');
-	let formEmail = $state('');
-	let formPhone = $state('');
-	let formSubject = $state('');
-	let formMessage = $state('');
+	let formValues = $state<Record<string, string | boolean>>({});
 	let formStatus = $state<'idle' | 'submitting' | 'success' | 'error'>('idle');
 	let formFeedback = $state('');
 	let copiedShareUrl = $state(false);
@@ -281,6 +277,42 @@
 		}
 	}
 
+	interface DynamicFormField {
+		id: string;
+		label: string;
+		type: string;
+		placeholder?: string;
+		required?: boolean;
+		width?: string;
+		options?: string;
+	}
+
+	function resolveContactFormFields(): DynamicFormField[] {
+		if (Array.isArray(node.settings.fields) && node.settings.fields.length > 0) {
+			return (node.settings.fields as DynamicFormField[]).map((f, idx) => ({
+				id: String(f.id || `field_${idx}`),
+				label: String(f.label || `Field ${idx + 1}`),
+				type: String(f.type || 'text'),
+				placeholder: String(f.placeholder ?? ''),
+				required: Boolean(f.required),
+				width: f.width === 'half' ? 'half' : 'full',
+				options: String(f.options ?? '')
+			}));
+		}
+		const legacy: DynamicFormField[] = [
+			{ id: 'nama', label: 'Nama Lengkap', type: 'text', placeholder: 'Nama Anda', required: true, width: 'half' },
+			{ id: 'email', label: 'Email', type: 'email', placeholder: 'nama@email.com', required: false, width: 'half' }
+		];
+		if (Boolean(node.settings.showPhone ?? true)) {
+			legacy.push({ id: 'telepon', label: 'Nomor Telepon / WhatsApp', type: 'tel', placeholder: '08123456789', required: false, width: 'half' });
+		}
+		if (Boolean(node.settings.showSubject ?? false)) {
+			legacy.push({ id: 'subjek', label: 'Subjek', type: 'text', placeholder: 'Topik pesan', required: false, width: 'half' });
+		}
+		legacy.push({ id: 'pesan', label: 'Pesan', type: 'textarea', placeholder: 'Tuliskan kebutuhan atau pertanyaan Anda...', required: true, width: 'full' });
+		return legacy;
+	}
+
 	async function handleContactFormSubmit(e: SubmitEvent) {
 		e.preventDefault();
 		if (editable) {
@@ -288,22 +320,62 @@
 			formFeedback = 'Mode editor: formulir siap digunakan di halaman publik.';
 			return;
 		}
-		const name = formName.trim();
-		const email = formEmail.trim();
-		const message = formMessage.trim();
-		if (!name || !message) {
-			formStatus = 'error';
-			formFeedback = 'Mohon isi nama dan pesan terlebih dahulu.';
+		const fields = resolveContactFormFields();
+		const entries: Array<{ key: string; label: string; value: string }> = [];
+		for (const field of fields) {
+			const raw = formValues[field.id];
+			const val =
+				field.type === 'checkbox'
+					? raw === true
+						? 'Ya'
+						: 'Tidak'
+					: String(raw ?? '').trim();
+			if (field.required && ((field.type === 'checkbox' && raw !== true) || (field.type !== 'checkbox' && !val))) {
+				formStatus = 'error';
+				formFeedback = `Mohon lengkapi "${field.label}" terlebih dahulu.`;
+				return;
+			}
+			entries.push({ key: field.id, label: field.label, value: val });
+		}
+
+		const mode = String(node.settings.actionMode ?? 'database');
+		const formTitle = String(node.settings.title ?? 'Formulir').trim() || 'Formulir';
+		const saveToDb = mode === 'database' || Boolean(node.settings.saveToDatabase ?? false);
+		const lines = entries.filter((it) => it.value).map((it) => `${it.label}: ${it.value}`);
+
+		if (saveToDb) {
+			formStatus = 'submitting';
+			formFeedback = '';
+			try {
+				const res = await fetch('/api/forms/submit', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						formId: node.id,
+						formTitle,
+						pagePath: page.url.pathname,
+						notifyEmail: Boolean(node.settings.notifyEmail ?? true),
+						notifyTelegram: Boolean(node.settings.notifyTelegram ?? true),
+						entries
+					})
+				});
+				const payload = (await res.json().catch(() => ({}))) as { error?: string };
+				if (!res.ok) throw new Error(payload.error ?? 'Gagal menyimpan formulir.');
+			} catch (err) {
+				if (mode === 'database') {
+					formStatus = 'error';
+					formFeedback = err instanceof Error ? err.message : 'Terjadi kesalahan saat mengirim formulir.';
+					return;
+				}
+			}
+		}
+
+		if (mode === 'database') {
+			formStatus = 'success';
+			formFeedback = String(node.settings.successMessage ?? 'Terima kasih, formulir Anda telah terkirim.');
+			formValues = {};
 			return;
 		}
-		const mode = String(node.settings.actionMode ?? 'whatsapp');
-		const lines = [
-			`Nama: ${name}`,
-			email ? `Email: ${email}` : '',
-			formPhone.trim() ? `Telepon: ${formPhone.trim()}` : '',
-			formSubject.trim() ? `Subjek: ${formSubject.trim()}` : '',
-			`Pesan: ${message}`
-		].filter(Boolean);
 
 		if (mode === 'whatsapp') {
 			const waNumber = String(node.settings.whatsappNumber ?? '').replace(/\D/g, '');
@@ -326,8 +398,7 @@
 				formFeedback = 'Email tujuan belum diatur.';
 				return;
 			}
-			const subj = formSubject.trim() || `Pesan dari ${name}`;
-			window.location.href = `mailto:${targetEmail}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
+			window.location.href = `mailto:${targetEmail}?subject=${encodeURIComponent(formTitle)}&body=${encodeURIComponent(lines.join('\n'))}`;
 			formStatus = 'success';
 			formFeedback = String(node.settings.successMessage ?? 'Membuka aplikasi email...');
 			return;
@@ -346,23 +417,17 @@
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					name,
-					email,
-					phone: formPhone.trim(),
-					subject: formSubject.trim(),
-					message
+					formId: node.id,
+					formTitle,
+					pagePath: page.url.pathname,
+					entries,
+					fields: Object.fromEntries(entries.map((it) => [it.key, it.value]))
 				})
 			});
 			if (!res.ok) throw new Error('Gagal mengirim formulir.');
 			formStatus = 'success';
-			formFeedback = String(
-				node.settings.successMessage ?? 'Terima kasih, pesan Anda telah terkirim.'
-			);
-			formName = '';
-			formEmail = '';
-			formPhone = '';
-			formSubject = '';
-			formMessage = '';
+			formFeedback = String(node.settings.successMessage ?? 'Terima kasih, pesan Anda telah terkirim.');
+			formValues = {};
 		} catch (err) {
 			formStatus = 'error';
 			formFeedback = err instanceof Error ? err.message : 'Terjadi kesalahan saat mengirim pesan.';
@@ -2074,8 +2139,7 @@
 			{@const title = String(node.settings.title ?? 'Hubungi Kami')}
 			{@const description = String(node.settings.description ?? '')}
 			{@const submitLabel = String(node.settings.submitLabel ?? 'Kirim Pesan')}
-			{@const showPhone = Boolean(node.settings.showPhone ?? true)}
-			{@const showSubject = Boolean(node.settings.showSubject ?? false)}
+			{@const fields = resolveContactFormFields()}
 			<form
 				onsubmit={handleContactFormSubmit}
 				class="space-y-4 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xs"
@@ -2091,76 +2155,76 @@
 					</div>
 				{/if}
 				<div class="grid gap-3 sm:grid-cols-2">
-					<div class="space-y-1">
-						<label for="cf-name-{node.id}" class="block text-xs font-medium text-foreground">
-							Nama Lengkap
-						</label>
-						<input
-							id="cf-name-{node.id}"
-							type="text"
-							required
-							bind:value={formName}
-							placeholder="Nama Anda"
-							class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-						/>
-					</div>
-					<div class="space-y-1">
-						<label for="cf-email-{node.id}" class="block text-xs font-medium text-foreground">
-							Email
-						</label>
-						<input
-							id="cf-email-{node.id}"
-							type="email"
-							bind:value={formEmail}
-							placeholder="nama@email.com"
-							class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-						/>
-					</div>
-				</div>
-				{#if showPhone || showSubject}
-					<div class="grid gap-3 sm:grid-cols-2">
-						{#if showPhone}
-							<div class="space-y-1">
-								<label for="cf-phone-{node.id}" class="block text-xs font-medium text-foreground">
-									Nomor Telepon / WhatsApp
+					{#each fields as field (field.id)}
+						<div class={cn('space-y-1', field.width === 'half' ? '' : 'sm:col-span-2')}>
+							{#if field.type === 'checkbox'}
+								<label class="flex cursor-pointer items-center gap-2 pt-1 text-sm text-foreground">
+									<input
+										type="checkbox"
+										required={field.required}
+										checked={formValues[field.id] === true}
+										onchange={(e) => {
+											formValues = { ...formValues, [field.id]: e.currentTarget.checked };
+										}}
+										class="size-4 rounded border-input accent-primary"
+									/>
+									<span>
+										{field.label}
+										{#if field.required}<span class="text-destructive">*</span>{/if}
+									</span>
 								</label>
-								<input
-									id="cf-phone-{node.id}"
-									type="tel"
-									bind:value={formPhone}
-									placeholder="08123456789"
-									class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-								/>
-							</div>
-						{/if}
-						{#if showSubject}
-							<div class="space-y-1">
-								<label for="cf-subj-{node.id}" class="block text-xs font-medium text-foreground">
-									Subjek
+							{:else}
+								<label for="cf-{node.id}-{field.id}" class="block text-xs font-medium text-foreground">
+									{field.label}
+									{#if field.required}<span class="text-destructive">*</span>{/if}
 								</label>
-								<input
-									id="cf-subj-{node.id}"
-									type="text"
-									bind:value={formSubject}
-									placeholder="Topik pesan"
-									class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-								/>
-							</div>
-						{/if}
-					</div>
-				{/if}
-				<div class="space-y-1">
-					<label for="cf-msg-{node.id}" class="block text-xs font-medium text-foreground">
-						Pesan
-					</label>
-					<textarea
-						id="cf-msg-{node.id}"
-						rows={4}
-						required
-						bind:value={formMessage}
-						placeholder="Tuliskan kebutuhan atau pertanyaan Anda..."
-						class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
-					></textarea>
+								{#if field.type === 'textarea'}
+									<textarea
+										id="cf-{node.id}-{field.id}"
+										rows={4}
+										required={field.required}
+										value={String(formValues[field.id] ?? '')}
+										oninput={(e) => {
+											formValues = { ...formValues, [field.id]: e.currentTarget.value };
+										}}
+										placeholder={field.placeholder || ''}
+										class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+									></textarea>
+								{:else if field.type === 'select'}
+									{@const opts = String(field.options ?? '')
+										.split(',')
+										.map((s) => s.trim())
+										.filter(Boolean)}
+									<select
+										id="cf-{node.id}-{field.id}"
+										required={field.required}
+										value={String(formValues[field.id] ?? '')}
+										onchange={(e) => {
+											formValues = { ...formValues, [field.id]: e.currentTarget.value };
+										}}
+										class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
+									>
+										<option value="">{field.placeholder || 'Pilih salah satu...'}</option>
+										{#each opts as opt (opt)}
+											<option value={opt}>{opt}</option>
+										{/each}
+									</select>
+								{:else}
+									<input
+										id="cf-{node.id}-{field.id}"
+										type={field.type}
+										required={field.required}
+										value={String(formValues[field.id] ?? '')}
+										oninput={(e) => {
+											formValues = { ...formValues, [field.id]: e.currentTarget.value };
+										}}
+										placeholder={field.placeholder || ''}
+										class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
+									/>
+								{/if}
+							{/if}
+						</div>
+					{/each}
 				</div>
 				{#if formFeedback}
 					<div

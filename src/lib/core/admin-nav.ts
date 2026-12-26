@@ -60,6 +60,15 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
 		moduleId: 'content'
 	},
 	{
+		slug: 'forms',
+		label: 'Forms',
+		href: '/admin/forms',
+		description: 'Kotak masuk hasil isian formulir dinamis dari pengunjung.',
+		milestone: 'Form Builder',
+		group: 'content',
+		moduleId: 'content'
+	},
+	{
 		slug: 'blog',
 		label: 'Posts',
 		href: '/admin/blog',

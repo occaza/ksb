@@ -33,6 +33,12 @@
 		type HistoryState
 	} from '#lib/builder/history.js';
 	import type { PreviewDevice } from '#lib/builder/styles.js';
+	import {
+		DEFAULT_FORM_FIELDS,
+		FORM_FIELD_TYPES,
+		FORM_FIELD_TYPE_LABELS,
+		type FormFieldConfig
+	} from '#lib/schemas/forms.js';
 	import { BUILDER_ICON_META } from '#lib/builder/icon-meta.js';
 	import { getBuilderIconComponent } from '#lib/builder/icons.js';
 	import {
@@ -3435,6 +3441,11 @@
 								</div>
 							</div>
 						{:else if selectedNode.type === 'contact_form'}
+							{@const actionMode = String(selectedNode.settings.actionMode ?? 'database')}
+							{@const fields =
+								Array.isArray(selectedNode.settings.fields) && selectedNode.settings.fields.length > 0
+									? (selectedNode.settings.fields as FormFieldConfig[])
+									: DEFAULT_FORM_FIELDS}
 							<div class="space-y-3 text-xs">
 								<div>
 									<Label class="text-xs">Judul Form</Label>
@@ -3453,65 +3464,257 @@
 										class="mt-1 w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground"
 									></textarea>
 								</div>
-								<div>
+
+								<!-- Daftar Field Dinamis -->
+								<div class="space-y-2 border-t border-border pt-3">
+									<div class="flex items-center justify-between">
+										<p class="font-semibold text-foreground">Daftar Field ({fields.length})</p>
+										<Button
+											type="button"
+											size="xs"
+											variant="outline"
+											onclick={() => {
+												const next = [
+													...fields,
+													{
+														id: `field_${Date.now().toString(36)}`,
+														label: `Pertanyaan ${fields.length + 1}`,
+														type: 'text' as const,
+														placeholder: '',
+														required: false,
+														width: 'full' as const,
+														options: ''
+													}
+												];
+												patchSelectedSetting('fields', next);
+											}}
+										>
+											<Plus class="size-3" aria-hidden="true" />
+											Tambah Field
+										</Button>
+									</div>
+
+									<div class="space-y-2">
+										{#each fields as f, fIdx (f.id)}
+											<div class="space-y-2 rounded-lg border border-border bg-muted/20 p-2.5">
+												<div class="flex items-center justify-between gap-1">
+													<span class="font-medium text-foreground">#{fIdx + 1} · {f.label}</span>
+													<div class="flex items-center gap-0.5">
+														<button
+															type="button"
+															disabled={fIdx === 0}
+															onclick={() => {
+																const copy = [...fields];
+																const [item] = copy.splice(fIdx, 1);
+																copy.splice(fIdx - 1, 0, item);
+																patchSelectedSetting('fields', copy);
+															}}
+															class="rounded px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-muted disabled:opacity-30"
+															title="Naik"
+														>
+															↑
+														</button>
+														<button
+															type="button"
+															disabled={fIdx === fields.length - 1}
+															onclick={() => {
+																const copy = [...fields];
+																const [item] = copy.splice(fIdx, 1);
+																copy.splice(fIdx + 1, 0, item);
+																patchSelectedSetting('fields', copy);
+															}}
+															class="rounded px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-muted disabled:opacity-30"
+															title="Turun"
+														>
+															↓
+														</button>
+														<button
+															type="button"
+															disabled={fields.length <= 1}
+															onclick={() => {
+																patchSelectedSetting(
+																	'fields',
+																	fields.filter((_, idx) => idx !== fIdx)
+																);
+															}}
+															class="rounded px-1.5 py-0.5 text-[10px] text-destructive hover:bg-destructive/10 disabled:opacity-30"
+															title="Hapus field"
+														>
+															✕
+														</button>
+													</div>
+												</div>
+
+												<div class="grid grid-cols-2 gap-1.5">
+													<Input
+														aria-label="Label field"
+														placeholder="Label"
+														value={f.label}
+														oninput={(e) => {
+															const next = fields.map((it, idx) =>
+																idx === fIdx ? { ...it, label: e.currentTarget.value } : it
+															);
+															patchSelectedSetting('fields', next);
+														}}
+														class="h-7 text-[11px]"
+													/>
+													<select
+														aria-label="Tipe field"
+														value={f.type}
+														onchange={(e) => {
+															const next = fields.map((it, idx) =>
+																idx === fIdx
+																	? { ...it, type: e.currentTarget.value as FormFieldConfig['type'] }
+																	: it
+															);
+															patchSelectedSetting('fields', next);
+														}}
+														class="h-7 rounded-md border border-input bg-background px-1.5 text-[11px] text-foreground"
+													>
+														{#each FORM_FIELD_TYPES as tOpt (tOpt)}
+															<option value={tOpt}>{FORM_FIELD_TYPE_LABELS[tOpt]}</option>
+														{/each}
+													</select>
+												</div>
+
+												<div class="grid grid-cols-2 gap-1.5">
+													<Input
+														aria-label="Placeholder"
+														placeholder="Placeholder"
+														value={f.placeholder ?? ''}
+														oninput={(e) => {
+															const next = fields.map((it, idx) =>
+																idx === fIdx ? { ...it, placeholder: e.currentTarget.value } : it
+															);
+															patchSelectedSetting('fields', next);
+														}}
+														class="h-7 text-[11px]"
+													/>
+													<select
+														aria-label="Lebar kolom"
+														value={f.width ?? 'full'}
+														onchange={(e) => {
+															const next = fields.map((it, idx) =>
+																idx === fIdx
+																	? { ...it, width: e.currentTarget.value as 'full' | 'half' }
+																	: it
+															);
+															patchSelectedSetting('fields', next);
+														}}
+														class="h-7 rounded-md border border-input bg-background px-1.5 text-[11px] text-foreground"
+													>
+														<option value="full">Lebar Penuh (100%)</option>
+														<option value="half">Setengah (50%)</option>
+													</select>
+												</div>
+
+												{#if f.type === 'select'}
+													<Input
+														aria-label="Opsi dropdown"
+														placeholder="Opsi dipisah koma (mis: Konsultasi, Order, Lainnya)"
+														value={f.options ?? ''}
+														oninput={(e) => {
+															const next = fields.map((it, idx) =>
+																idx === fIdx ? { ...it, options: e.currentTarget.value } : it
+															);
+															patchSelectedSetting('fields', next);
+														}}
+														class="h-7 text-[11px]"
+													/>
+												{/if}
+
+												<label class="flex items-center gap-1.5 text-[11px] text-foreground">
+													<input
+														type="checkbox"
+														checked={Boolean(f.required)}
+														onchange={(e) => {
+															const next = fields.map((it, idx) =>
+																idx === fIdx ? { ...it, required: e.currentTarget.checked } : it
+															);
+															patchSelectedSetting('fields', next);
+														}}
+													/>
+													Wajib diisi
+												</label>
+											</div>
+										{/each}
+									</div>
+								</div>
+
+								<div class="space-y-2 border-t border-border pt-3">
 									<Label class="text-xs">Tujuan Pengiriman</Label>
 									<select
-										value={String(selectedNode.settings.actionMode ?? 'whatsapp')}
+										value={actionMode}
 										onchange={(e) => patchSelectedSetting('actionMode', e.currentTarget.value)}
-										class="mt-1 flex h-8 w-full rounded-md border border-input bg-background px-2 text-xs text-foreground"
+										class="flex h-8 w-full rounded-md border border-input bg-background px-2 text-xs text-foreground"
 									>
+										<option value="database">Simpan ke Database (/admin/forms)</option>
 										<option value="whatsapp">Kirim ke WhatsApp</option>
 										<option value="mailto">Buka Email (mailto)</option>
-										<option value="custom">Custom Endpoint (POST JSON)</option>
+										<option value="custom">Webhook / Endpoint POST JSON</option>
 									</select>
+
+									{#if actionMode === 'whatsapp'}
+										<div>
+											<Label class="text-xs">Nomor WhatsApp (62...)</Label>
+											<Input
+												value={String(selectedNode.settings.whatsappNumber ?? '')}
+												oninput={(e) => patchSelectedSetting('whatsappNumber', e.currentTarget.value)}
+												class="mt-1 h-8 text-xs"
+											/>
+										</div>
+									{:else if actionMode === 'mailto'}
+										<div>
+											<Label class="text-xs">Email Tujuan</Label>
+											<Input
+												value={String(selectedNode.settings.emailTarget ?? '')}
+												oninput={(e) => patchSelectedSetting('emailTarget', e.currentTarget.value)}
+												class="mt-1 h-8 text-xs"
+											/>
+										</div>
+									{:else if actionMode === 'custom'}
+										<div>
+											<Label class="text-xs">URL Endpoint POST</Label>
+											<Input
+												placeholder="https://..."
+												value={String(selectedNode.settings.customEndpoint ?? '')}
+												oninput={(e) => patchSelectedSetting('customEndpoint', e.currentTarget.value)}
+												class="mt-1 h-8 text-xs"
+											/>
+										</div>
+									{/if}
+
+									{#if actionMode !== 'database'}
+										<label class="flex items-center gap-2 text-foreground">
+											<input
+												type="checkbox"
+												checked={Boolean(selectedNode.settings.saveToDatabase ?? true)}
+												onchange={(e) => patchSelectedSetting('saveToDatabase', e.currentTarget.checked)}
+											/>
+											Simpan salinan ke Database
+										</label>
+									{/if}
+
+									<div class="grid grid-cols-2 gap-2">
+										<label class="flex items-center gap-2 text-foreground">
+											<input
+												type="checkbox"
+												checked={Boolean(selectedNode.settings.notifyEmail ?? true)}
+												onchange={(e) => patchSelectedSetting('notifyEmail', e.currentTarget.checked)}
+											/>
+											Notif Email
+										</label>
+										<label class="flex items-center gap-2 text-foreground">
+											<input
+												type="checkbox"
+												checked={Boolean(selectedNode.settings.notifyTelegram ?? true)}
+												onchange={(e) => patchSelectedSetting('notifyTelegram', e.currentTarget.checked)}
+											/>
+											Notif Telegram
+										</label>
+									</div>
 								</div>
-								{#if String(selectedNode.settings.actionMode ?? 'whatsapp') === 'whatsapp'}
-									<div>
-										<Label class="text-xs">Nomor WhatsApp (62...)</Label>
-										<Input
-											value={String(selectedNode.settings.whatsappNumber ?? '')}
-											oninput={(e) => patchSelectedSetting('whatsappNumber', e.currentTarget.value)}
-											class="mt-1 h-8 text-xs"
-										/>
-									</div>
-								{:else if String(selectedNode.settings.actionMode) === 'mailto'}
-									<div>
-										<Label class="text-xs">Email Tujuan</Label>
-										<Input
-											value={String(selectedNode.settings.emailTarget ?? '')}
-											oninput={(e) => patchSelectedSetting('emailTarget', e.currentTarget.value)}
-											class="mt-1 h-8 text-xs"
-										/>
-									</div>
-								{:else}
-									<div>
-										<Label class="text-xs">URL Endpoint POST</Label>
-										<Input
-											placeholder="https://..."
-											value={String(selectedNode.settings.customEndpoint ?? '')}
-											oninput={(e) => patchSelectedSetting('customEndpoint', e.currentTarget.value)}
-											class="mt-1 h-8 text-xs"
-										/>
-									</div>
-								{/if}
-								<div class="grid grid-cols-2 gap-2">
-									<label class="flex items-center gap-2 text-foreground">
-										<input
-											type="checkbox"
-											checked={Boolean(selectedNode.settings.showPhone ?? true)}
-											onchange={(e) => patchSelectedSetting('showPhone', e.currentTarget.checked)}
-										/>
-										Field Telepon
-									</label>
-									<label class="flex items-center gap-2 text-foreground">
-										<input
-											type="checkbox"
-											checked={Boolean(selectedNode.settings.showSubject ?? false)}
-											onchange={(e) => patchSelectedSetting('showSubject', e.currentTarget.checked)}
-										/>
-										Field Subjek
-									</label>
-								</div>
+
 								<div class="grid grid-cols-2 gap-2">
 									<div>
 										<Label class="text-xs">Label Tombol</Label>
