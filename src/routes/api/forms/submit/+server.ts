@@ -36,8 +36,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		entries
 	});
 
-	if (saved.error) {
-		return json({ error: `Gagal menyimpan formulir: ${saved.error}` }, { status: 500 });
+	if (!saved.ok) {
+		return json({ error: `Gagal menyimpan formulir: ${saved.error ?? 'Unknown error'}` }, { status: 500 });
 	}
 
 	await notifyFormSubmitted({
@@ -50,5 +50,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		console.error('[forms/submit] gagal kirim notifikasi:', err);
 	});
 
-	return json({ ok: true, id: saved.id });
+	return json({ ok: true });
 };

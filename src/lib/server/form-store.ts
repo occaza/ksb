@@ -57,25 +57,22 @@ export async function insertFormSubmission(
 		pagePath: string;
 		entries: FormSubmissionEntry[];
 	}
-): Promise<{ id?: string; error?: string }> {
-	if (!supabase) return { error: 'Database belum terhubung.' };
+): Promise<{ ok: boolean; error?: string }> {
+	if (!supabase) return { ok: false, error: 'Database belum terhubung.' };
 
-	const { data, error } = await supabase
-		.from('form_submissions')
-		.insert({
-			form_id: input.formId,
-			form_title: input.formTitle,
-			page_path: input.pagePath,
-			payload: { entries: input.entries },
-			status: 'unread'
-		})
-		.select('id')
-		.single();
+	// Jangan pakai .select() agar pengunjung non-admin tetap bisa insert tanpa hak SELECT
+	const { error } = await supabase.from('form_submissions').insert({
+		form_id: input.formId,
+		form_title: input.formTitle,
+		page_path: input.pagePath,
+		payload: { entries: input.entries },
+		status: 'unread'
+	});
 
 	if (error) {
-		return { error: error.message };
+		return { ok: false, error: error.message };
 	}
-	return { id: String(data.id) };
+	return { ok: true };
 }
 
 export async function listFormSubmissions(
