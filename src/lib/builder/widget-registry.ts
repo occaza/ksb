@@ -1303,10 +1303,12 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 			display: 'flex',
 			flexDirection: 'column',
 			width: '100%',
-			backgroundColor: '#0f172a',
-			color: '#f8fafc',
+			backgroundColor: 'var(--background)',
 			position: 'sticky',
 			zIndex: '30',
+			borderWidth: '0 0 1px 0',
+			borderStyle: 'solid',
+			borderColor: 'var(--border)',
 			paddingTop: '0',
 			paddingBottom: '0',
 			paddingLeft: '0',
@@ -1320,10 +1322,13 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 			marginLeft: 'auto',
 			marginRight: 'auto',
 			paddingTop: '0.35rem',
-			paddingBottom: '0.2rem',
+			paddingBottom: '0.25rem',
 			paddingLeft: '1.5rem',
 			paddingRight: '1.5rem',
-			fontSize: '0.75rem'
+			fontSize: '0.75rem',
+			borderWidth: '0 0 1px 0',
+			borderStyle: 'solid',
+			borderColor: 'var(--border)'
 		});
 		topbar.label = 'Topbar Utilitas';
 		topbar.responsive = { hideOnMobile: true };
@@ -1332,27 +1337,18 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		topLinks.label = 'Tautan Topbar';
 		topLinks.settings = {
 			...topLinks.settings,
-			source: 'custom',
+			source: 'header',
 			layout: 'horizontal',
 			align: 'left',
 			gap: '1rem',
 			showThemeToggle: false,
-			showMobileDrawer: false,
-			linkColor: '#ffffff',
-			items: [
-				{ label: 'Beranda', href: '/' },
-				{ label: 'Katalog', href: '/shop' },
-				{ label: 'Cek Pesanan', href: '/shop/order' },
-				{ label: 'Blog', href: '/blog' }
-			]
+			showMobileDrawer: false
 		};
 
 		const topRight = makeBareRow({ gap: '0.5rem' });
 		topRight.label = 'Akun & Tema Topbar';
 		const switcher = createNodeFromWidget('theme_toggle');
-		switcher.styles = { ...switcher.styles, color: '#ffffff' };
 		const account = createNodeFromWidget('account_menu');
-		account.styles = { ...account.styles, color: '#ffffff' };
 		account.settings = {
 			...account.settings,
 			variant: 'ghost'
@@ -1371,8 +1367,8 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 			maxWidth: '72rem',
 			marginLeft: 'auto',
 			marginRight: 'auto',
-			paddingTop: '0.5rem',
-			paddingBottom: '0.85rem',
+			paddingTop: '0.65rem',
+			paddingBottom: '0.75rem',
 			paddingLeft: '1.5rem',
 			paddingRight: '1.5rem'
 		};
@@ -1390,35 +1386,17 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		const brand = createNodeFromWidget('site_brand');
 		brand.settings = {
 			...brand.settings,
-			fontSize: '1.35rem',
-			textColor: '#ffffff'
-		};
-		brand.styles = {
-			...brand.styles,
-			color: '#ffffff'
-		};
-
-		const centerCol = createNodeFromWidget('container');
-		centerCol.label = 'Kolom Pencarian & Sub-Menu';
-		centerCol.classes = ['order-last', 'sm:order-none'];
-		centerCol.styles = {
-			display: 'flex',
-			flexDirection: 'column',
-			gap: '0.35rem',
-			width: '100%',
-			paddingTop: '0',
-			paddingBottom: '0',
-			paddingLeft: '0',
-			paddingRight: '0'
-		};
-		centerCol.responsive = {
-			mobile: {
-				width: '100%'
-			}
+			fontSize: '1.35rem'
 		};
 
 		const searchBox = createNodeFromWidget('search_box');
 		searchBox.label = 'Pencarian Produk';
+		searchBox.classes = ['order-last', 'sm:order-none'];
+		searchBox.responsive = {
+			mobile: {
+				width: '100%'
+			}
+		};
 		searchBox.settings = {
 			...searchBox.settings,
 			placeholder: 'Cari produk, promo, atau kategori...',
@@ -1427,44 +1405,13 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 			width: '100%'
 		};
 
-		const subNav = createNodeFromWidget('nav_menu');
-		subNav.label = 'Menu Kategori Cepat';
-		subNav.styles = {
-			...subNav.styles,
-			fontSize: '0.75rem'
-		};
-		subNav.responsive = { hideOnMobile: true };
-		subNav.settings = {
-			...subNav.settings,
-			source: 'custom',
-			layout: 'horizontal',
-			align: 'left',
-			gap: '0.85rem',
-			showThemeToggle: false,
-			showMobileDrawer: false,
-			linkColor: '#ffffff',
-			items: [
-				{ label: 'Semua Produk', href: '/shop' },
-				{ label: 'Promo', href: '/shop?promo=1' },
-				{ label: 'Fisik', href: '/shop?type=physical' },
-				{ label: 'Digital', href: '/shop?type=digital' },
-				{ label: 'Layanan', href: '/shop?type=service' },
-				{ label: 'Cek Pesanan', href: '/shop/order' }
-			]
-		};
-		centerCol.children = [searchBox, subNav];
-
 		const rightRow = makeBareRow({ gap: '0.5rem' });
 		rightRow.label = 'Keranjang & Menu Mobile';
 		const cart = createNodeFromWidget('cart_button');
-		cart.styles = {
-			...cart.styles,
-			color: '#ffffff'
-		};
 		cart.settings = {
 			...cart.settings,
 			showLabel: false,
-			variant: 'ghost'
+			variant: 'outline'
 		};
 		const mobileDrawerNav = createNodeFromWidget('nav_menu');
 		mobileDrawerNav.label = 'Menu Drawer Mobile';
@@ -1483,7 +1430,7 @@ export function createHeaderPresetTree(presetId: HeaderPresetId): BuilderNode[] 
 		};
 		rightRow.children = [cart, mobileDrawerNav];
 
-		mainBar.children = [brand, centerCol, rightRow];
+		mainBar.children = [brand, searchBox, rightRow];
 		outer.children = [topbar, mainBar];
 		return [outer];
 	}
