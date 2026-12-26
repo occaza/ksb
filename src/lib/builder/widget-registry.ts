@@ -618,6 +618,7 @@ registerWidget({
 		showDrawerThemeToggle: true,
 		drawerPosition: 'right',
 		linkColor: '',
+		fontSize: '',
 		items: [
 			{ label: 'Beranda', href: '/' },
 			{ label: 'Blog', href: '/blog' },
@@ -638,6 +639,7 @@ registerWidget({
 		showDrawerThemeToggle: z.boolean().default(true),
 		drawerPosition: z.enum(['left', 'right']).default('right'),
 		linkColor: z.string().max(40).default(''),
+		fontSize: z.string().max(24).default(''),
 		items: z
 			.array(
 				z.object({

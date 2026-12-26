@@ -1390,6 +1390,7 @@
 			)}
 			{@const drawerPosition = String(node.settings.drawerPosition ?? 'right')}
 			{@const linkColor = String(node.settings.linkColor ?? '').trim()}
+			{@const navFontSize = String(node.settings.fontSize ?? node.styles?.fontSize ?? '').trim()}
 			{@const isMobilePreview = editable && previewDevice === 'mobile'}
 			{@const cmsItems =
 				source === 'header'
@@ -1441,10 +1442,12 @@
 								if (editable) e.preventDefault();
 							}}
 							class={cn(
-								'inline-flex min-h-10 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:min-h-0',
+								'inline-flex min-h-10 items-center font-medium text-muted-foreground transition-colors hover:text-foreground sm:min-h-0',
+								!navFontSize && 'text-sm',
 								!editable && page.url.pathname === item.href && 'text-foreground'
 							)}
 							style:color={linkColor || undefined}
+							style:font-size={navFontSize || undefined}
 						>
 							{item.label || 'Menu'}
 						</a>

@@ -2758,6 +2758,31 @@
 										/>
 									</div>
 								</div>
+								<div>
+									<div class="flex items-center justify-between gap-2">
+										<Label class="text-xs">Ukuran Teks</Label>
+										<div class="flex items-center gap-1">
+											{#each ['12px', '14px', '16px', '18px'] as fsOpt (fsOpt)}
+												<button
+													type="button"
+													onclick={() => patchSelectedSetting('fontSize', fsOpt)}
+													class="rounded border px-1.5 py-0.5 text-[10px] transition-colors {String(selectedNode.settings.fontSize ?? '') ===
+													fsOpt
+														? 'border-primary bg-primary/10 font-medium text-primary'
+														: 'border-border text-muted-foreground hover:text-foreground'}"
+												>
+													{fsOpt}
+												</button>
+											{/each}
+										</div>
+									</div>
+									<Input
+										placeholder="14px atau 0.875rem"
+										value={String(selectedNode.settings.fontSize ?? '')}
+										oninput={(e) => patchSelectedSetting('fontSize', e.currentTarget.value)}
+										class="mt-1 h-8 text-xs"
+									/>
+								</div>
 								<label class="flex items-center gap-2 text-foreground">
 									<input
 										type="checkbox"
